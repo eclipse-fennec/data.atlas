@@ -147,7 +147,8 @@ Implemented today:
   the `_docker_atlas` bndrun / `docker/dataatlas-atlas` image package it.
 - **DCAT publication** (data.atlas#4): the omittable
   `publication.dcat` bundle tracks `DataService` configuration services whose
-  configuration references a `DcatPublication` and keeps them registered with a
+  configuration references a `DcatPublication` (the shared
+  `atlasconfig:DcatPublication`, fennec.models#37) and keeps them registered with a
   DCAT.Atlas portal through the dcat.atlas client — DataService-first
   (`dcat:DataService` with the public endpoint URL), its DataSets as
   `dcat:Dataset`, one `dcat:Distribution` per resolved export, and the

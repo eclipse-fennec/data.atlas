@@ -505,10 +505,11 @@ configuration file's own location — a configuration folder is self-contained
 and can be mounted anywhere.
 
 Two namespaces are in play: `configuration:` for the Data Atlas types
-(`DataSet`, the services, exports, transformations, publications) and
+(`DataSet`, the services, exports, query transformations) and
 `atlasconfig:` for the building blocks shared by all Fennec atlases — data
-inputs (`FileDataInput`, `MongoDataInput`) and data sources (`JdbcDataSource`,
-`MongoDataSource`), from `org.eclipse.fennec.atlas.configuration.model`. A
+inputs (`FileDataInput`, `MongoDataInput`), data sources (`JdbcDataSource`,
+`MongoDataSource`) and the publication declaration `DcatPublication`, from
+`org.eclipse.fennec.atlas.configuration.model`. A
 `JPADataInput` comes from the shared model's JPA extension and needs a third one,
 `xmlns:atlasconfigjpa="https://eclipse.org/fennec/atlas/configuration/jpa/1.0.0"`.
 
@@ -1178,8 +1179,9 @@ regardless.
 
 ### Declaring a Publication
 
-Publication is declared in the configuration model: a `DcatPublication` in
-the root's `publications` registry, referenced from the `DataService` (a
+Publication is declared in the configuration model: a `DcatPublication` (a
+type of the shared atlas configuration model; the `publications` element needs
+no `xsi:type`) in the root's `publications` registry, referenced from the `DataService` (a
 `DataSet` can reference its own to override catalog or metadata):
 
 ```xml
