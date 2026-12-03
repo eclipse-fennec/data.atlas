@@ -14,7 +14,8 @@ It builds on the **shared atlas configuration model** of eclipse-fennec/fennec.m
 package `org.eclipse.fennec.atlas.configuration`): the building blocks every Fennec
 atlas shares — the `DataProvider`/`DataService` bases, the `DataInput` kinds
 (`FileDataInput`, `MongoDataInput`, …) and the `DataSource` kinds
-(`JdbcDataSource`, `MongoDataSource`, …) — live there. `JPADataInput` lives in its
+(`JdbcDataSource`, `MongoDataSource`, …) and the open-data publication
+declaration `DcatPublication` (fennec.models#37) — live there. `JPADataInput` lives in its
 JPA extension (`org.eclipse.fennec.atlas.configuration.jpa.model`, nsURI
 `https://eclipse.org/fennec/atlas/configuration/jpa/1.0.0`, nsPrefix
 `atlasconfigjpa`), so that only JPA users depend on the eorm model. The
@@ -25,8 +26,7 @@ transformation types are shared too (fennec.models#12): the engine-neutral
 `https://eclipse.org/fennec/atlas/configuration/qvto/1.0.0`, nsPrefix
 `atlasconfigqvto`), so that only QVT-O users depend on the m2x model. This model
 adds what is specific to the Data Atlas: the root registries, `DataSet`, the
-concrete services, exports, `QueryTransformation`, `BridgeRepository` and
-`DcatPublication`.
+concrete services, exports, `QueryTransformation` and `BridgeRepository`.
 
 In an XMI the shared types carry their own namespace:
 
@@ -76,7 +76,7 @@ are only *referenced* from the rest of the model:
 | `services` | `DataAtlasService` | The endpoints this instance publishes |
 | `exports` | `DistributionExport` | Reusable serialization templates (e.g. CSV settings) |
 | `transformations` | `Transformation` | Data and query transformations |
-| `publications` | `DcatPublication` | Opt-in open-data publication declarations (target catalog + metadata overrides) |
+| `publications` | `atlasconfig:DcatPublication` | Opt-in open-data publication declarations (target catalog + metadata overrides) |
 
 This registry design is deliberate: the same service definition can be
 re-applied to another data source (tenant, test system) by swapping the
@@ -330,7 +330,15 @@ entry appears.
 
 ### `DcatPublication` — opt-in open-data publication
 
-Declares that a `DataProvider` referencing it (via `DataProvider.publication`)
+`DcatPublication` is a type of the shared atlas configuration model
+(`atlasconfig:DcatPublication`, Java `org.eclipse.fennec.atlas.configuration.DcatPublication`;
+until data.atlas#44 this model had a class of its own with the same features).
+The Data Atlas contributes the two references to it: the root's `publications`
+containment and `DataAtlasProvider.publication`. A `publications` element
+needs no `xsi:type` — it is typed by its containment reference, so existing
+instance documents stay valid unchanged.
+
+It declares that a provider referencing it (via `DataAtlasProvider.publication`)
 is published to a DCAT portal (DCAT.Atlas). **Absent declaration means not
 published** — nothing is published implicitly, and a configuration without any
 publication is valid and complete. The reference follows override-else-default:
@@ -361,6 +369,18 @@ model never depends on a DCAT model (data.atlas#4, DA-DCAT-1). The portal
 endpoint itself (base URL, credentials) is deployment configuration — the
 dcat.atlas client's Config-Admin factory configuration — never part of this
 model.
+
+The shared class documents the features without the Data Atlas requirement
+ids of data.atlas#4. They read as follows here:
+
+| Requirement | Rule |
+|---|---|
+| DA-DCAT-1 | The configuration model never depends on a DCAT model; the mapping lives in the omittable publication bundle |
+| DA-DCAT-5 | `catalog` names a catalog that is expected to exist — catalog creation is out of scope; `portal` selects the dcat.atlas client (unset = the single configured one) |
+| DA-DCAT-6 | The portal endpoint (base URL, credentials, timeouts) is the client's Config-Admin configuration, not part of the model |
+| DA-DCAT-8 | Metadata left unset is derived from the provider; an explicit value wins over a derived one |
+| DA-DCAT-9 | A missing `publisherName`, or a missing `licenseUri` on a provider that serves distributions, is a diagnosed configuration error |
+| DA-DCAT-10/11 | The DCAT identifier (`identifier`, else the provider's id) is stable and deterministic across restarts, configuration reloads and redeployments |
 
 ## Runtime constraints (not yet formally validated)
 

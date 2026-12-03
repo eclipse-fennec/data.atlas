@@ -17,6 +17,7 @@ package org.eclipse.fennec.data.atlas.configuration;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.fennec.atlas.configuration.DataProvider;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.atlas.configuration.Transformation;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -93,9 +94,11 @@ public interface DataAtlasProvider extends DataProvider {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * Opt-in open-data publication of this provider: references a DcatPublication declaration (defined in the publications registry). Absent means the provider is not published - nothing is published implicitly.
+	 * Opt-in open-data publication of this provider: references a DcatPublication declaration (the shared atlasconfig:DcatPublication, defined in the publications registry). Absent means the provider is not published - nothing is published implicitly.
 	 * Follows the override-else-default rule: what a DataService declares applies to its DataSets unless a DataSet references a DcatPublication of its own.
 	 * Deliberately plain data - the mapping to a DCAT model lives in the omittable publication bundle, never in this model (see data.atlas issue #4, DA-DCAT-1).
+	 * 
+	 * How the Data Atlas reads the declaration (requirement ids of data.atlas issue #4): the target catalog is expected to exist, catalog creation is out of scope (DA-DCAT-5); 'portal' selects the dcat.atlas client, whose Config-Admin configuration - not this model - holds the portal endpoint (DA-DCAT-5/6); an explicit metadata value wins over one derived from the provider (DA-DCAT-8); a missing publisherName, or a missing licenseUri on a provider that serves distributions, is a diagnosed configuration error (DA-DCAT-9); the DCAT identifier - 'identifier', else the provider's id - must be stable and deterministic across restarts, configuration reloads and redeployments (DA-DCAT-10/11).
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Publication</em>' reference.
 	 * @see #setPublication(DcatPublication)

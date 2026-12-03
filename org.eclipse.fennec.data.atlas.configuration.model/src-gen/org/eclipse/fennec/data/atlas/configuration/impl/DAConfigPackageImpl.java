@@ -32,7 +32,6 @@ import org.eclipse.fennec.data.atlas.configuration.DataAtlasProvider;
 import org.eclipse.fennec.data.atlas.configuration.DataAtlasService;
 import org.eclipse.fennec.data.atlas.configuration.DataServiceConfiguration;
 import org.eclipse.fennec.data.atlas.configuration.DataSet;
-import org.eclipse.fennec.data.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.data.atlas.configuration.DistributionExport;
 import org.eclipse.fennec.data.atlas.configuration.GeoJsonDataService;
 import org.eclipse.fennec.data.atlas.configuration.GeoJsonDataServiceConfiguration;
@@ -229,13 +228,6 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 	 * @generated
 	 */
 	private EClass csvDistributionExportEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	private EClass dcatPublicationEClass = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -1218,186 +1210,6 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 	 * @generated
 	 */
 	@Override
-	public EClass getDcatPublication() {
-		return dcatPublicationEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Id() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Catalog() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(1);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Portal() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(2);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Identifier() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(3);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Title() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(4);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Description() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(5);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Language() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(6);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Keywords() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(7);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_Themes() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(8);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_PublisherName() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(9);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_PublisherUri() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(10);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_RightsHolderName() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(11);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_RightsHolderUri() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(12);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_ContactName() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(13);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_ContactEmail() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(14);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_ContactUrl() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(15);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getDcatPublication_LicenseUri() {
-		return (EAttribute)dcatPublicationEClass.getEStructuralFeatures().get(16);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public DAConfigFactory getDAConfigFactory() {
 		return (DAConfigFactory)getEFactoryInstance();
 	}
@@ -1535,25 +1347,6 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		createEAttribute(csvDistributionExportEClass, CSV_DISTRIBUTION_EXPORT__SEPARATOR);
 		createEAttribute(csvDistributionExportEClass, CSV_DISTRIBUTION_EXPORT__COMPRESSED);
 		createEAttribute(csvDistributionExportEClass, CSV_DISTRIBUTION_EXPORT__INCLUDE_TYPE_HEADER);
-
-		dcatPublicationEClass = createEClass(DCAT_PUBLICATION);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__ID);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CATALOG);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PORTAL);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__IDENTIFIER);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__TITLE);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__DESCRIPTION);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__LANGUAGE);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__KEYWORDS);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__THEMES);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PUBLISHER_NAME);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__PUBLISHER_URI);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__RIGHTS_HOLDER_NAME);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__RIGHTS_HOLDER_URI);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_NAME);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_EMAIL);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__CONTACT_URL);
-		createEAttribute(dcatPublicationEClass, DCAT_PUBLICATION__LICENSE_URI);
 	}
 
 	/**
@@ -1621,12 +1414,12 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		initEReference(getDataAtlasConfiguration_Services(), this.getDataAtlasService(), null, "services", null, 0, -1, DataAtlasConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getDataAtlasConfiguration_Exports(), this.getDistributionExport(), null, "exports", null, 0, -1, DataAtlasConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getDataAtlasConfiguration_Transformations(), theAtlasConfigPackage.getTransformation(), null, "transformations", null, 0, -1, DataAtlasConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getDataAtlasConfiguration_Publications(), this.getDcatPublication(), null, "publications", null, 0, -1, DataAtlasConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDataAtlasConfiguration_Publications(), theAtlasConfigPackage.getDcatPublication(), null, "publications", null, 0, -1, DataAtlasConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(dataAtlasProviderEClass, DataAtlasProvider.class, "DataAtlasProvider", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getDataAtlasProvider_Transformation(), theAtlasConfigPackage.getTransformation(), null, "transformation", null, 0, 1, DataAtlasProvider.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getDataAtlasProvider_DistributionExport(), this.getDistributionExport(), null, "distributionExport", null, 0, -1, DataAtlasProvider.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getDataAtlasProvider_Publication(), this.getDcatPublication(), null, "publication", null, 0, 1, DataAtlasProvider.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDataAtlasProvider_Publication(), theAtlasConfigPackage.getDcatPublication(), null, "publication", null, 0, 1, DataAtlasProvider.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(bridgeRepositoryEClass, BridgeRepository.class, "BridgeRepository", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getBridgeRepository_Source(), theAtlasConfigPackage.getDataInput(), null, "source", null, 1, 1, BridgeRepository.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1727,25 +1520,6 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		initEAttribute(getCSVDistributionExport_Compressed(), ecorePackage.getEBoolean(), "compressed", null, 0, 1, CSVDistributionExport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCSVDistributionExport_IncludeTypeHeader(), ecorePackage.getEBoolean(), "includeTypeHeader", null, 0, 1, CSVDistributionExport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(dcatPublicationEClass, DcatPublication.class, "DcatPublication", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getDcatPublication_Id(), ecorePackage.getEString(), "id", null, 1, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Catalog(), ecorePackage.getEString(), "catalog", null, 1, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Portal(), ecorePackage.getEString(), "portal", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Identifier(), ecorePackage.getEString(), "identifier", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Title(), ecorePackage.getEString(), "title", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Description(), ecorePackage.getEString(), "description", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Language(), ecorePackage.getEString(), "language", "en", 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Keywords(), ecorePackage.getEString(), "keywords", null, 0, -1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_Themes(), ecorePackage.getEString(), "themes", null, 0, -1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_PublisherName(), ecorePackage.getEString(), "publisherName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_PublisherUri(), ecorePackage.getEString(), "publisherUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_RightsHolderName(), ecorePackage.getEString(), "rightsHolderName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_RightsHolderUri(), ecorePackage.getEString(), "rightsHolderUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_ContactName(), ecorePackage.getEString(), "contactName", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_ContactEmail(), ecorePackage.getEString(), "contactEmail", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_ContactUrl(), ecorePackage.getEString(), "contactUrl", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getDcatPublication_LicenseUri(), ecorePackage.getEString(), "licenseUri", null, 0, 1, DcatPublication.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
 		// Create resource
 		createResource(eNS_URI);
 
@@ -1788,7 +1562,7 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		  (this,
 		   source,
 		   new String[] {
-			   "documentation", "Configuration model for the Fennec Data-Atlas.\n\nIt describes - independent of any concrete deployment - which data sources (DataInput) provide data, which DataSets are published, which DataServices (REST, OData, OGC, QGis, XMLA, GraphQL) expose them, which reusable DistributionExport templates are used for serialization, and which Transformations map between models.\nAn instance of this model is meant to fully configure a Data-Atlas runtime, while the model types it refers to are resolved against the Model-Atlas EPackage registry.\n\nThe building blocks shared by all Fennec atlases - data sources (DataSource and its subtypes), data inputs (DataInput, FileDataInput, MongoDataInput, ...) and the DataProvider/DataService bases - come from the shared atlas configuration model (https://eclipse.org/fennec/atlas/configuration/1.0.0, org.eclipse.fennec.atlas.configuration.model); JPADataInput from its JPA extension (https://eclipse.org/fennec/atlas/configuration/jpa/1.0.0). The engine-neutral Transformation/DataTransformation also come from the shared model, the QVT-O binding QvtoDataTransformation from its QVT-O extension (https://eclipse.org/fennec/atlas/configuration/qvto/1.0.0). This model adds what is specific to the Data Atlas: the root registries, DataSets, the concrete DataServices, exports, query transformations, bridges and publications.",
+			   "documentation", "Configuration model for the Fennec Data-Atlas.\n\nIt describes - independent of any concrete deployment - which data sources (DataInput) provide data, which DataSets are published, which DataServices (REST, OData, OGC, QGis, XMLA, GraphQL) expose them, which reusable DistributionExport templates are used for serialization, and which Transformations map between models.\nAn instance of this model is meant to fully configure a Data-Atlas runtime, while the model types it refers to are resolved against the Model-Atlas EPackage registry.\n\nThe building blocks shared by all Fennec atlases - data sources (DataSource and its subtypes), data inputs (DataInput, FileDataInput, MongoDataInput, ...) and the DataProvider/DataService bases - come from the shared atlas configuration model (https://eclipse.org/fennec/atlas/configuration/1.0.0, org.eclipse.fennec.atlas.configuration.model); JPADataInput from its JPA extension (https://eclipse.org/fennec/atlas/configuration/jpa/1.0.0). The engine-neutral Transformation/DataTransformation also come from the shared model, the QVT-O binding QvtoDataTransformation from its QVT-O extension (https://eclipse.org/fennec/atlas/configuration/qvto/1.0.0). The open-data publication declaration DcatPublication is a shared building block as well. This model adds what is specific to the Data Atlas: the root registries, DataSets, the concrete DataServices, exports, query transformations and bridges.",
 			   "oSGiCompatible", "true",
 			   "basePackage", "org.eclipse.fennec.data.atlas",
 			   "copyrightText", "******************************************************************\nCopyright (c) 2026 Contributors to the Eclipse Foundation.\n\nThis program and the accompanying materials are made\navailable under the terms of the Eclipse Public License 2.0\nwhich is available at https://www.eclipse.org/legal/epl-2.0/\n\nSPDX-License-Identifier: EPL-2.0\n\nContributors:\n  Data In Motion Consulting - initial implementation\n******************************************************************",
@@ -1853,7 +1627,7 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		  (getDataAtlasConfiguration_Publications(),
 		   source,
 		   new String[] {
-			   "documentation", "Registry of reusable DcatPublication declarations, referenced from DataServices and DataSets (via DataAtlasProvider.publication)."
+			   "documentation", "Registry of reusable DcatPublication declarations (the shared atlasconfig:DcatPublication), referenced from DataServices and DataSets (via DataAtlasProvider.publication), so the same target catalog and metadata defaults are not duplicated per provider."
 		   });
 		addAnnotation
 		  (dataAtlasProviderEClass,
@@ -1877,7 +1651,7 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		  (getDataAtlasProvider_Publication(),
 		   source,
 		   new String[] {
-			   "documentation", "Opt-in open-data publication of this provider: references a DcatPublication declaration (defined in the publications registry). Absent means the provider is not published - nothing is published implicitly.\nFollows the override-else-default rule: what a DataService declares applies to its DataSets unless a DataSet references a DcatPublication of its own.\nDeliberately plain data - the mapping to a DCAT model lives in the omittable publication bundle, never in this model (see data.atlas issue #4, DA-DCAT-1)."
+			   "documentation", "Opt-in open-data publication of this provider: references a DcatPublication declaration (the shared atlasconfig:DcatPublication, defined in the publications registry). Absent means the provider is not published - nothing is published implicitly.\nFollows the override-else-default rule: what a DataService declares applies to its DataSets unless a DataSet references a DcatPublication of its own.\nDeliberately plain data - the mapping to a DCAT model lives in the omittable publication bundle, never in this model (see data.atlas issue #4, DA-DCAT-1).\n\nHow the Data Atlas reads the declaration (requirement ids of data.atlas issue #4): the target catalog is expected to exist, catalog creation is out of scope (DA-DCAT-5); \'portal\' selects the dcat.atlas client, whose Config-Admin configuration - not this model - holds the portal endpoint (DA-DCAT-5/6); an explicit metadata value wins over one derived from the provider (DA-DCAT-8); a missing publisherName, or a missing licenseUri on a provider that serves distributions, is a diagnosed configuration error (DA-DCAT-9); the DCAT identifier - \'identifier\', else the provider\'s id - must be stable and deterministic across restarts, configuration reloads and redeployments (DA-DCAT-10/11)."
 		   });
 		addAnnotation
 		  (bridgeRepositoryEClass,
@@ -2340,114 +2114,6 @@ public class DAConfigPackageImpl extends EPackageImpl implements DAConfigPackage
 		   source,
 		   new String[] {
 			   "documentation", "Whether to emit an additional row carrying each column\'s SQL type between the header row and the data rows. The column header row itself is ALWAYS written and cannot be switched off. Maps to the fennec codec option \'codec.csv.dataTypeInSecondRow\'."
-		   });
-		addAnnotation
-		  (dcatPublicationEClass,
-		   source,
-		   new String[] {
-			   "documentation", "Declares that a DataProvider referencing this element is published as open data to a DCAT portal (DCAT.Atlas). Defined once in the publications registry and referenced from DataServices and DataSets (via DataAtlasProvider.publication), so the same target catalog and metadata defaults are not duplicated per provider.\n\nDeliberately plain data: an id, a catalog name and a handful of metadata overrides. The mapping to dcat:Dataset / dcat:DataService lives in the omittable publication bundle - this model must never depend on a DCAT model (data.atlas issue #4, DA-DCAT-1). Metadata left unset here is derived from the provider (name, description, model annotations); an explicit value wins over a derived one (DA-DCAT-8).\n\nThe portal endpoint itself (base URL, credentials, timeouts) is a deployment concern and is NOT configured here: it is the Config-Admin configuration of the dcat.atlas client (DA-DCAT-6)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Id(),
-		   source,
-		   new String[] {
-			   "documentation", "Unique identifier of this publication declaration."
-		   });
-		addAnnotation
-		  (getDcatPublication_Catalog(),
-		   source,
-		   new String[] {
-			   "documentation", "Identifier of the target catalog in the portal the published entries are linked into. The catalog is expected to exist - catalog creation is out of scope (DA-DCAT-5)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Portal(),
-		   source,
-		   new String[] {
-			   "documentation", "Logical name of the portal to publish to, matching the \'dcat.portal\' service property of a configured dcat.atlas client. Unset means the single configured client; with more than one client configured, an unset portal is a configuration error. This is the link between the deployment-owned client configuration and this model (DA-DCAT-5/6)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Identifier(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional override of the DCAT identifier (the last PUT path segment). Unset means the id of the published provider. Must be stable and deterministic - it survives restarts, configuration reloads and redeployments (DA-DCAT-10/11)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Title(),
-		   source,
-		   new String[] {
-			   "documentation", "Explicit dct:title override. Unset derives from the provider\'s name."
-		   });
-		addAnnotation
-		  (getDcatPublication_Description(),
-		   source,
-		   new String[] {
-			   "documentation", "Explicit dct:description override. Unset derives from the provider\'s description, else from the GenModel documentation annotation of the provider\'s model type."
-		   });
-		addAnnotation
-		  (getDcatPublication_Language(),
-		   source,
-		   new String[] {
-			   "documentation", "Language tag of the published plain literals (title, description, keywords)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Keywords(),
-		   source,
-		   new String[] {
-			   "documentation", "dcat:keyword entries of the published dataset(s)."
-		   });
-		addAnnotation
-		  (getDcatPublication_Themes(),
-		   source,
-		   new String[] {
-			   "documentation", "dcat:theme IRIs of the published dataset(s), e.g. an EU data theme vocabulary entry."
-		   });
-		addAnnotation
-		  (getDcatPublication_PublisherName(),
-		   source,
-		   new String[] {
-			   "documentation", "Name of the dct:publisher (a foaf:Agent). Mandatory for publication by the portal\'s shapes and not derivable from the data model - a publication without one is a diagnosed configuration error (DA-DCAT-9)."
-		   });
-		addAnnotation
-		  (getDcatPublication_PublisherUri(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional IRI identifying the publisher agent."
-		   });
-		addAnnotation
-		  (getDcatPublication_RightsHolderName(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional name of the dct:rightsHolder (a foaf:Agent): who owns or manages the rights over the published entries, where that is somebody other than the publisher - e.g. a utility publishes data whose rights the city holds. Unset means no rights holder is stated."
-		   });
-		addAnnotation
-		  (getDcatPublication_RightsHolderUri(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional IRI identifying the rights holder agent. Only used together with rightsHolderName."
-		   });
-		addAnnotation
-		  (getDcatPublication_ContactName(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional formatted name (vcard:fn) of the dcat:contactPoint (a vcard:Organization) of the published entries. A contact point is stated when at least one of contactName, contactEmail and contactUrl is set."
-		   });
-		addAnnotation
-		  (getDcatPublication_ContactEmail(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional e-mail address of the contact point (vcard:hasEmail). A plain address is published as a mailto: IRI."
-		   });
-		addAnnotation
-		  (getDcatPublication_ContactUrl(),
-		   source,
-		   new String[] {
-			   "documentation", "Optional web page of the contact point (vcard:hasURL), e.g. a contact form."
-		   });
-		addAnnotation
-		  (getDcatPublication_LicenseUri(),
-		   source,
-		   new String[] {
-			   "documentation", "License IRI of the published distributions (e.g. a dcat-ap.de license vocabulary entry). Mandatory for a distribution by the portal\'s shapes - a publication whose provider serves distributions needs one (DA-DCAT-9)."
 		   });
 	}
 

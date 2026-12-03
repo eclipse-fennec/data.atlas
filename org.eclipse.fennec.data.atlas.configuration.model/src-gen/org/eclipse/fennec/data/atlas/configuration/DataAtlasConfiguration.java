@@ -20,6 +20,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import org.eclipse.fennec.atlas.configuration.DataInput;
 import org.eclipse.fennec.atlas.configuration.DataSource;
+import org.eclipse.fennec.atlas.configuration.DcatPublication;
 import org.eclipse.fennec.atlas.configuration.Transformation;
 
 import org.osgi.annotation.versioning.ProviderType;
@@ -200,11 +201,11 @@ public interface DataAtlasConfiguration extends EObject {
 
 	/**
 	 * Returns the value of the '<em><b>Publications</b></em>' containment reference list.
-	 * The list contents are of type {@link org.eclipse.fennec.data.atlas.configuration.DcatPublication}.
+	 * The list contents are of type {@link org.eclipse.fennec.atlas.configuration.DcatPublication}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * Registry of reusable DcatPublication declarations, referenced from DataServices and DataSets (via DataAtlasProvider.publication).
+	 * Registry of reusable DcatPublication declarations (the shared atlasconfig:DcatPublication), referenced from DataServices and DataSets (via DataAtlasProvider.publication), so the same target catalog and metadata defaults are not duplicated per provider.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Publications</em>' containment reference list.
 	 * @see org.eclipse.fennec.data.atlas.configuration.DAConfigPackage#getDataAtlasConfiguration_Publications()

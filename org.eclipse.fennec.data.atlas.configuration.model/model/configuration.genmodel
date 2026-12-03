@@ -120,24 +120,5 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//CSVDistributionExport/compressed"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//CSVDistributionExport/includeTypeHeader"/>
     </genClasses>
-    <genClasses ecoreClass="configuration.ecore#//DcatPublication">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/id"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/catalog"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/portal"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/identifier"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/title"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/description"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/language"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/keywords"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/themes"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/publisherName"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/publisherUri"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/rightsHolderName"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/rightsHolderUri"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/contactName"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/contactEmail"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/contactUrl"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configuration.ecore#//DcatPublication/licenseUri"/>
-    </genClasses>
   </genPackages>
 </genmodel:GenModel>
