@@ -153,6 +153,20 @@ class RecordingDcatAtlasClient implements DcatAtlasClient {
 	}
 
 	@Override
+	public Optional<String> whoami() {
+		return Optional.of("mock");
+	}
+
+	@Override
+	public List<String> idsManagedBy(DcatCollection collection) {
+		return switch (collection) {
+		case DATASETS -> List.copyOf(datasets.keySet());
+		case DATA_SERVICES -> List.copyOf(dataServices.keySet());
+		default -> List.of();
+		};
+	}
+
+	@Override
 	public Optional<String> etagOf(DcatCollection collection, String id) {
 		return Optional.empty();
 	}
