@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - snapshot
+  # Weekly rebuild: the image picks up the fixes of its base image.
+  schedule:
+    - cron: '10 3 * * 1'
+  workflow_dispatch:
 
 # Workflow-level ceiling for the called reusables. The credential-scoped release
 # and container steps get their secrets via `secrets: inherit` below (verify
