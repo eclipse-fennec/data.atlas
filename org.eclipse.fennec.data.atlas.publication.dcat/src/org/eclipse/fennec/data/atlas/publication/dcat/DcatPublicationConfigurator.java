@@ -15,10 +15,12 @@ package org.eclipse.fennec.data.atlas.publication.dcat;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executors;
@@ -37,6 +39,8 @@ import org.eclipse.fennec.dcat.atlas.client.api.DcatModelConstraintException;
 import org.eclipse.fennec.dcat.atlas.client.api.DcatShaclException;
 import org.eclipse.fennec.dcat.atlas.client.api.DeleteMode;
 import org.eclipse.fennec.dcat.atlas.client.api.NotFoundException;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
+import org.eclipse.fennec.ogc.features.api.conformance.ConformanceDeclaration;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
@@ -87,6 +91,18 @@ public class DcatPublicationConfigurator {
 	/** Component + configuration PID. */
 	public static final String PID = "org.eclipse.fennec.data.atlas.publication.dcat";
 
+	/**
+	 * Configuration key: the specifications an {@code ODataDataService} root
+	 * implements. Spelled like emf.odata's own service property of the same
+	 * name ({@link ODataVersions#CONFORMS_TO_PROPERTY}) because it carries the
+	 * same fact, but it is a key of THIS PID - what the catalogue states -
+	 * while that one is a property of a servlet registration - what the server
+	 * says about itself.
+	 */
+	public static final String ODATA_CONFORMS_TO = "odata.conforms.to";
+	/** Configuration key: the specifications an {@code OgcFeaturesDataService} root implements. */
+	public static final String OGC_FEATURES_CONFORMS_TO = "ogc.features.conforms.to";
+
 	@ObjectClassDefinition(name = "Data Atlas DCAT Publication", //
 			description = "Publishes declared DataServices/DataSets to a DCAT.Atlas portal. "
 					+ "The portal endpoint itself is the dcat.atlas client's factory configuration "
@@ -109,6 +125,25 @@ public class DcatPublicationConfigurator {
 		@AttributeDefinition(name = "Retry interval (ms)", description = "Delay before a transiently "
 				+ "failed portal registration is retried.")
 		long retry_interval_ms() default 30_000L;
+
+		@AttributeDefinition(name = "OData specifications", required = false, //
+				description = "The specifications an OData service root is published as conforming to "
+						+ "(dct:conformsTo). Which versions an endpoint speaks is a property of the OData "
+						+ "server behind it, not of the configuration model, so LEAVE THIS UNSET: the "
+						+ "statement is then read from that server (emf.odata's ODataVersions - 4.0 and "
+						+ "4.01 today, negotiated per request) and follows it when it changes. Set it "
+						+ "only to state something else deliberately, and expect to revisit it when the "
+						+ "server moves on.")
+		String[] odata_conforms_to() default {};
+
+		@AttributeDefinition(name = "OGC API Features specifications", required = false, //
+				description = "The specifications an OGC API Features root is published as conforming to "
+						+ "(dct:conformsTo). As for OData, a property of the emf.ogc.features server "
+						+ "behind the endpoint, so LEAVE THIS UNSET: the statement is then the root's own "
+						+ "ConformanceDeclaration, which names OGC API Features Part 1 and - once a "
+						+ "filter language is installed beside the root - Part 3 and CQL2. A root that "
+						+ "has not declared yet is published as conforming to the core standard.")
+		String[] ogc_features_conforms_to() default {};
 	}
 
 	private static final Logger LOG = System.getLogger(DcatPublicationConfigurator.class.getName());
@@ -127,6 +162,14 @@ public class DcatPublicationConfigurator {
 	// all mutable state guarded by this
 	private final Map<String, DataAtlasService> services = new HashMap<>();
 	private final Map<String, DcatAtlasClient> clients = new HashMap<>();
+	/**
+	 * What each OGC API Features root declares it conforms to, by configuration
+	 * id - the root's own answer, which the catalogue entry states
+	 * (emf.ogc.features#39). Empty in a Data Atlas without the OGC server, and
+	 * for a root whose servlet is not up yet; both fall back to the core
+	 * standard rather than to silence.
+	 */
+	private final Map<String, ConformanceDeclaration> conformance = new HashMap<>();
 	private final Map<String, Published> published = new HashMap<>();
 	private final Map<String, StatusHolder> statuses = new HashMap<>();
 	private volatile Config config;
@@ -170,6 +213,30 @@ public class DcatPublicationConfigurator {
 		}
 	}
 
+	/**
+	 * The conformance declaration of one OGC API Features root, registered by
+	 * the emf.ogc.features servlet component and therefore carrying the
+	 * service properties of its configuration - including the
+	 * {@code data.atlas.config.id} our OGC configurator writes, which is how
+	 * the declaration is matched to the service it belongs to.
+	 */
+	@Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+	synchronized void addConformanceDeclaration(ConformanceDeclaration declaration, Map<String, Object> props) {
+		String id = configObjectId(props, null);
+		if (id == null) {
+			return;
+		}
+		conformance.put(id, declaration);
+		reconcile();
+	}
+
+	synchronized void removeConformanceDeclaration(ConformanceDeclaration declaration, Map<String, Object> props) {
+		String id = configObjectId(props, null);
+		if (id != null && conformance.remove(id) != null && !closing) {
+			reconcile();
+		}
+	}
+
 	@Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
 	synchronized void addDcatAtlasClient(DcatAtlasClient client, Map<String, Object> props) {
 		clients.put(portalOf(props), client);
@@ -179,6 +246,26 @@ public class DcatPublicationConfigurator {
 	synchronized void removeDcatAtlasClient(DcatAtlasClient client, Map<String, Object> props) {
 		if (clients.remove(portalOf(props)) != null && !closing) {
 			reconcile();
+		}
+	}
+
+	/**
+	 * What a root declares it conforms to, or nothing when it has not
+	 * declared. Called OUTSIDE this component's monitor on purpose: it is a
+	 * call into the OGC server, whose answer depends on the filter languages
+	 * bound to that root at this moment, and a foreign call under our own lock
+	 * is how deadlocks are built.
+	 */
+	private static List<String> standardsOf(ConformanceDeclaration declaration) {
+		if (declaration == null) {
+			return List.of();
+		}
+		try {
+			return declaration.standards();
+		} catch (RuntimeException e) {
+			LOG.log(Level.WARNING, () -> "An OGC API Features root could not state what it conforms to, "
+					+ "publishing the core standard instead: " + e.getMessage(), e);
+			return List.of();
 		}
 	}
 
@@ -226,24 +313,41 @@ public class DcatPublicationConfigurator {
 		});
 	}
 
+	/**
+	 * What this deployment contributes to every plan. The {@code conformsTo}
+	 * lists are handed over as configured; {@link DcatMapper.Deployment}
+	 * normalizes them and falls back to this release's defaults when nothing
+	 * usable is left.
+	 */
+	private static DcatMapper.Deployment deployment(Config config) {
+		return new DcatMapper.Deployment(config.public_base_url(), config.rest_context_path(),
+				values(config.odata_conforms_to()), values(config.ogc_features_conforms_to()));
+	}
+
+	private static List<String> values(String[] configured) {
+		return configured == null ? List.of() : Arrays.asList(configured);
+	}
+
 	// --- worker-side (single thread) ----------------------------------------
 
 	private void sync(long expectedGeneration, String id) {
 		DataAtlasService service;
 		Config currentConfig;
+		ConformanceDeclaration declaration;
 		synchronized (this) {
 			if (closing || generation != expectedGeneration) {
 				return;
 			}
 			service = services.get(id);
 			currentConfig = config;
+			declaration = conformance.get(id);
 		}
 		if (service == null || !DcatMapper.isPublished(service)) {
 			return;
 		}
 		ProviderPlan plan;
 		try {
-			plan = DcatMapper.plan(service, currentConfig.public_base_url(), currentConfig.rest_context_path());
+			plan = DcatMapper.plan(service, deployment(currentConfig), standardsOf(declaration));
 		} catch (PublicationConfigException e) {
 			LOG.log(Level.ERROR, () -> "DCAT publication of '" + id + "' is misconfigured: " + e.getMessage());
 			updateStatus(id, PublicationStatus.STATE_ERROR, e.getMessage());

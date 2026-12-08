@@ -29,9 +29,11 @@ import java.time.Duration;
 import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.function.Supplier;
 
 import org.eclipse.fennec.dcat.atlas.client.api.DcatAtlasClient;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -81,6 +83,13 @@ public class DcatPortalIntegrationTest {
 	private static final String PUBLIC_BASE = "http://localhost:" + HTTP_PORT;
 	private static final String REST_BASE = PUBLIC_BASE + "/rest";
 	private static final String PORTAL_NAME = "it-portal";
+	/**
+	 * The specifications an OData root is published as conforming to by
+	 * default (data.atlas#47), read from the server's own constant
+	 * (emf.odata#162) — what the real portal has to keep through its RDF
+	 * round trip is what emf.odata says it implements.
+	 */
+	private static final List<String> ODATA_SPECIFICATIONS = ODataVersions.SPECIFICATIONS;
 
 	private static final HttpClient CLIENT = HttpClient.newHttpClient();
 
@@ -190,6 +199,27 @@ public class DcatPortalIntegrationTest {
 		assertEquals(200, awaitStatus(accessUrl, 200, 60_000));
 		assertTrue(get(accessUrl, "application/json").body().contains("Lovelace"));
 
+		// the OData root survives the portal's validation and RDF round trip
+		// (data.atlas#47): it mounts on the HTTP runtime, so its endpoint is the
+		// public base without /rest, its CSDL document is the endpointDescription
+		// and the OData specifications its dct:conformsTo — both versions, as the
+		// server negotiates either. The portal's AboutIsIri constraint is live
+		// here (model validation stays on with SHACL off), so this also proves
+		// what the mapper refuses to send is what the portal would refuse
+		await(() -> client.dataService("dcat-persons-odata").isPresent(), 60_000,
+				"the OData DataService never reached the portal");
+		await(() -> client.distribution("dcat-odata-persons", "odata").isPresent(), 30_000,
+				"the OData entity set distribution never reached the portal");
+		dcat.DataService portalOData = client.dataService("dcat-persons-odata").orElseThrow();
+		assertEquals(PUBLIC_BASE + "/dcat-odata", portalOData.getEndpointURL().get(0));
+		assertEquals(PUBLIC_BASE + "/dcat-odata/$metadata", portalOData.getEndpointDescription().get(0));
+		assertEquals(ODATA_SPECIFICATIONS, standards(portalOData.getConformsTo()),
+				"the portal dropped the specifications the OData root conforms to");
+		dcat.Distribution portalEntitySet = client.distribution("dcat-odata-persons", "odata").orElseThrow();
+		assertEquals(PUBLIC_BASE + "/dcat-odata/Persons", portalEntitySet.getAccessURL().get(0));
+		assertEquals(List.of(PUBLIC_BASE + "/dcat-odata/$metadata"), standards(portalEntitySet.getConformsTo()),
+				"the portal dropped the CSDL document the entity set conforms to");
+
 		// removing the declaration withdraws service and dataset
 		Files.writeString(configFile, v1.replace(" publication=\"dcat-open-data\"", ""), StandardCharsets.UTF_8);
 		await(() -> client.dataset("dcat-persons").isEmpty(), 120_000, "the Dataset was never withdrawn");
@@ -207,6 +237,11 @@ public class DcatPortalIntegrationTest {
 	}
 
 	// --- helpers ------------------------------------------------------------
+
+	/** The IRIs of a {@code dct:conformsTo} list, as the portal returned them. */
+	private static List<String> standards(List<terms.Standard> conformsTo) {
+		return conformsTo.stream().map(terms.Standard::getAbout).toList();
+	}
 
 	private static Catalog catalog() {
 		Catalog catalog = DcatFactory.eINSTANCE.createCatalog();

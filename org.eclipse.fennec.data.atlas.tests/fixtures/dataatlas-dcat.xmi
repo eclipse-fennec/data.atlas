@@ -40,6 +40,21 @@
     <configuration id="dcat-benches-collection" dataSet="dcat-benches" collectionId="benches" geometryFeature="geometry"
         idFeature="id"/>
   </services>
+  <!-- an OData root over the same persons, published with the same declaration:
+       the service root is the endpoint, its $metadata the endpointDescription
+       and the entity set's conformsTo, the protocol specification the service's
+       conformsTo (data.atlas#47). Its own DataSet, so the REST service's
+       dcat:Dataset is not overwritten (data.atlas#24) -->
+  <dataSets id="dcat-odata-persons" name="Persons" description="The example persons as an OData entity set."
+      dataInput="dcat-persons-file">
+    <inputType href="model/person.ecore#//Person"/>
+    <outputType href="model/person.ecore#//Person"/>
+  </dataSets>
+  <services xsi:type="configuration:ODataDataService" id="dcat-persons-odata" name="Persons OData"
+      description="OData service root publishing the example persons." urlContext="/dcat-odata"
+      publication="dcat-open-data">
+    <configuration id="dcat-persons-odata-config" dataSet="dcat-odata-persons" entitySetName="Persons"/>
+  </services>
   <publications id="dcat-open-data" catalog="test-catalog" publisherName="Data Atlas integration suite"
       licenseUri="http://dcat-ap.de/def/licenses/dl-by-de/2.0"
       rightsHolderName="Rights holding city" rightsHolderUri="https://example.org/city"

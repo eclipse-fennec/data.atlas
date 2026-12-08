@@ -13,6 +13,7 @@
 package org.eclipse.fennec.data.atlas.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,6 +22,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.Hashtable;
@@ -29,6 +31,9 @@ import java.util.List;
 import org.eclipse.fennec.data.atlas.api.DataAtlasConstants;
 import org.eclipse.fennec.data.atlas.api.PublicationStatus;
 import org.eclipse.fennec.dcat.atlas.client.api.DcatAtlasClient;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
+import org.eclipse.fennec.ogc.features.api.conformance.ConformanceClasses;
+import org.eclipse.fennec.ogc.features.api.conformance.ConformanceDeclaration;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Order;
@@ -57,6 +62,13 @@ import dcat.Distribution;
  * membership links asserted — and removing the declaration withdraws it. The
  * portal is a recording double here; what a real portal accepts and refuses is
  * the docker-gated {@code DcatPortalIntegrationTest}.
+ *
+ * <p>
+ * All three publishable service kinds are covered: the REST service with its
+ * exports as distributions, the OGC API Features root with one GeoJSON
+ * distribution per collection, and the OData root with one JSON distribution
+ * per entity set, its {@code $metadata} document and its protocol
+ * specification as {@code dct:conformsTo} (data.atlas#47).
  */
 @ExtendWith(BundleContextExtension.class)
 @ExtendWith(ServiceExtension.class)
@@ -64,6 +76,24 @@ import dcat.Distribution;
 public class DcatPublicationIntegrationTest {
 
 	private static final String PUBLIC_BASE = "https://data.example.org";
+	/**
+	 * The specifications an OData root is published as conforming to by
+	 * default (data.atlas#47) — both versions, because the emf.odata server
+	 * negotiates per request and advertises {@code "4.0 4.01"} in its CSDL.
+	 * Taken from the server's own constant (emf.odata#162), not repeated: the
+	 * test asserts that the catalogue states what the server states, which is
+	 * the point — a literal here would keep passing while the two drift apart.
+	 */
+	private static final List<String> ODATA_SPECIFICATIONS = ODataVersions.SPECIFICATIONS;
+	/**
+	 * The standard every OGC API Features root satisfies. What a root is
+	 * actually published as conforming to is NOT this alone: it is what the
+	 * root declares, which grows with the filter languages installed beside it
+	 * (emf.ogc.features#39) — so the tests below compare the catalogue with
+	 * the root's own declaration and use this only to prove the comparison is
+	 * not vacuous.
+	 */
+	private static final String OGC_FEATURES_SPECIFICATION = ConformanceClasses.FEATURES_PART_1_STANDARD;
 	private static final String PUBLICATION_PID = "org.eclipse.fennec.data.atlas.publication.dcat";
 	/**
 	 * The GenModel documentation of {@code Person} in the example
@@ -180,6 +210,18 @@ public class DcatPublicationIntegrationTest {
 		assertEquals(PUBLIC_BASE + "/rest/dcat-example",
 				portal.dataServices.get("dcat-persons-rest").getEndpointURL().get(0));
 		assertEquals(PUBLIC_BASE + "/dcat-ogc/api", service.getEndpointDescription().get(0));
+		// what the root implements (data.atlas#47) — not a constant of this
+		// release but the root's own declaration, which names Part 3 and CQL2
+		// as well once a filter language is installed beside it
+		List<String> declared = declaredStandards(bundleContext, "dcat-assets-ogc");
+		assertTrue(declared.contains(OGC_FEATURES_SPECIFICATION),
+				() -> "the root must at least declare the core standard: " + declared);
+		// awaited, not asserted outright: a root is published as soon as it is
+		// declared, which can be before its servlet — and therefore its
+		// ConformanceDeclaration — exists. The entry then states the core
+		// standard and is corrected to the root's own answer when the
+		// declaration binds, which is one more sync
+		awaitConformsTo("dcat-assets-ogc", declared, 60_000);
 
 		// one GeoJSON distribution per collection: the annotated id for the
 		// pools, the configured id for the benches
@@ -195,8 +237,105 @@ public class DcatPublicationIntegrationTest {
 				portal.links.toString());
 	}
 
+	/**
+	 * data.atlas#47: an OData root reaches the catalog as the textbook
+	 * {@code dcat:DataService} — the service root as endpoint, its CSDL
+	 * document as {@code endpointDescription} and as the entity set
+	 * distribution's {@code dct:conformsTo}, the OData specification as the
+	 * service's own {@code dct:conformsTo}.
+	 */
 	@Test
 	@Order(3)
+	void odataRootIsPublishedWithMetadataAndConformsTo(@InjectBundleContext BundleContext bundleContext)
+			throws Exception {
+		awaitState(bundleContext, "dcat-persons-odata", PublicationStatus.STATE_REGISTERED, 60_000);
+
+		// the root itself: like the OGC root it mounts on the HTTP runtime, not
+		// under the REST whiteboard's context path (data.atlas#19)
+		dcat.DataService service = portal.dataServices.get("dcat-persons-odata");
+		assertNotNull(service, "expected the OData DataService to be registered: " + portal.dataServices.keySet());
+		assertEquals(PUBLIC_BASE + "/dcat-odata", service.getEndpointURL().get(0));
+		assertEquals(PUBLIC_BASE + "/dcat-odata/$metadata", service.getEndpointDescription().get(0));
+		assertEquals(ODATA_SPECIFICATIONS, standards(service.getConformsTo()));
+		assertEquals("Persons OData", service.getTitle().get(0).getValue());
+		assertRightsHolderAndContact(service);
+
+		// the entity set's dataset: its own, so the REST service's dcat:Dataset
+		// over the same input stays what it is (data.atlas#24)
+		Dataset dataset = portal.datasets.get("dcat-odata-persons");
+		assertNotNull(dataset, "expected the OData DataSet to be registered: " + portal.datasets.keySet());
+		assertEquals("Persons", dataset.getTitle().get(0).getValue());
+		assertEquals("persons", portal.datasets.get("dcat-persons").getTitle().get(0).getValue(),
+				"the REST service's dataset must not have been overwritten");
+
+		// one entity set = one JSON distribution, at the set under the root, and
+		// the root's CSDL document is the schema it conforms to
+		Distribution entitySet = portal.distributions.get("dcat-odata-persons/odata");
+		assertNotNull(entitySet, "expected the entity set as a distribution: " + portal.distributions.keySet());
+		assertEquals(PUBLIC_BASE + "/dcat-odata/Persons", entitySet.getAccessURL().get(0));
+		assertEquals("http://www.iana.org/assignments/media-types/application/json", entitySet.getMediaType());
+		assertEquals(List.of(PUBLIC_BASE + "/dcat-odata/$metadata"), standards(entitySet.getConformsTo()));
+		assertNotNull(entitySet.getLicense(), "expected the declared license on the distribution");
+
+		// and the membership links, as for every other shape
+		assertTrue(portal.links.contains("catalog:test-catalog<-service:dcat-persons-odata"), portal.links.toString());
+		assertTrue(portal.links.contains("service:dcat-persons-odata<-dataset:dcat-odata-persons"),
+				portal.links.toString());
+		assertTrue(portal.links.contains("distribution:dcat-odata-persons/odata<-service:dcat-persons-odata"),
+				portal.links.toString());
+	}
+
+	/**
+	 * data.atlas#47: which specification an endpoint implements is a property
+	 * of the server behind it, not of the configuration model — so the
+	 * deployment can correct the statement without a new release of the Data
+	 * Atlas, and one configured value carries several IRIs, which is the only
+	 * way a single environment variable can name two.
+	 */
+	@Test
+	@Order(4)
+	void theDeploymentCanCorrectTheSpecification(@InjectBundleContext BundleContext bundleContext)
+			throws Exception {
+		configureOdataSpecifications("https://example.org/spec/odata-9 https://example.org/spec/odata-9-json");
+		awaitConformsTo("dcat-persons-odata",
+				List.of("https://example.org/spec/odata-9", "https://example.org/spec/odata-9-json"), 60_000);
+
+		// the key names the OData kind only — the OGC root keeps its own
+		awaitConformsTo("dcat-assets-ogc", declaredStandards(bundleContext, "dcat-assets-ogc"), 60_000);
+
+		// cleared again: this release's defaults, not "no statement at all" —
+		// the runtime Configurator writes an empty value when the environment
+		// variable is unset, and that must not erase the entry
+		configureOdataSpecifications("");
+		awaitConformsTo("dcat-persons-odata", ODATA_SPECIFICATIONS, 60_000);
+	}
+
+	/**
+	 * A configured specification that is not an IRI would be refused by the
+	 * portal's own model validation ({@code AboutIsIri}), parking the provider
+	 * in the non-retried ERROR state with a portal-side message. It is
+	 * diagnosed here instead, before anything is sent, and the diagnosis names
+	 * the key to fix.
+	 */
+	@Test
+	@Order(5)
+	void aSpecificationThatIsNotAnIriIsDiagnosed(@InjectBundleContext BundleContext bundleContext)
+			throws Exception {
+		configureOdataSpecifications("4.01");
+		awaitState(bundleContext, "dcat-persons-odata", PublicationStatus.STATE_ERROR, 60_000);
+		String message = statusMessage(bundleContext, "dcat-persons-odata");
+		assertTrue(message.contains("odata.conforms.to"), "the diagnosis must name the key to fix: " + message);
+		assertTrue(message.contains("4.01"), "the diagnosis must name the offending value: " + message);
+
+		// scoped to the kind the key names: the REST service publishes on
+		awaitState(bundleContext, "dcat-persons-rest", PublicationStatus.STATE_REGISTERED, 60_000);
+
+		configureOdataSpecifications("");
+		awaitState(bundleContext, "dcat-persons-odata", PublicationStatus.STATE_REGISTERED, 60_000);
+	}
+
+	@Test
+	@Order(6)
 	void removedDeclarationWithdrawsFromThePortal(@InjectBundleContext BundleContext bundleContext) throws Exception {
 		Files.writeString(configFile, v1.replace(" publication=\"dcat-open-data\"", ""), StandardCharsets.UTF_8);
 
@@ -207,6 +346,9 @@ public class DcatPublicationIntegrationTest {
 		}
 		assertTrue(portal.deletions.contains("datasets:dcat-persons"), portal.deletions.toString());
 		assertTrue(portal.deletions.contains("data-services:dcat-persons-rest"), portal.deletions.toString());
+		// every shape is withdrawn, the OData root included
+		assertTrue(portal.deletions.contains("data-services:dcat-persons-odata"), portal.deletions.toString());
+		assertTrue(portal.deletions.contains("datasets:dcat-odata-persons"), portal.deletions.toString());
 
 		// the status service of the withdrawn provider is gone
 		deadline = System.currentTimeMillis() + 30_000;
@@ -215,6 +357,74 @@ public class DcatPublicationIntegrationTest {
 		}
 		assertEquals(null, statusReference(bundleContext, "dcat-persons-rest"),
 				"expected the PublicationStatus of the withdrawn provider to be unregistered");
+	}
+
+	/**
+	 * Rewrites the publication PID with another {@code odata.conforms.to},
+	 * keeping the rest of what {@link #setup} configured. A String where the
+	 * attribute is a {@code String[]} is what the runtime Configurator writes
+	 * too, so this exercises the same coercion.
+	 */
+	private static void configureOdataSpecifications(String specifications) throws Exception {
+		Dictionary<String, Object> props = new Hashtable<>();
+		props.put("public.base.url", PUBLIC_BASE);
+		props.put("retry.interval.ms", 2_000L);
+		props.put("odata.conforms.to", specifications);
+		publicationConfig.update(props);
+	}
+
+	/** Polls the portal double until the provider states exactly these standards. */
+	private static void awaitConformsTo(String providerId, List<String> expected, long timeoutMs)
+			throws Exception {
+		long deadline = System.currentTimeMillis() + timeoutMs;
+		List<String> last = List.of();
+		while (System.currentTimeMillis() < deadline) {
+			dcat.DataService service = portal.dataServices.get(providerId);
+			last = service == null ? List.of() : standards(service.getConformsTo());
+			if (expected.equals(last)) {
+				return;
+			}
+			Thread.sleep(200);
+		}
+		assertEquals(expected, last, "'" + providerId + "' never stated the expected dct:conformsTo");
+	}
+
+	/** The message of a provider's {@code PublicationStatus}, or empty when it has none. */
+	private static String statusMessage(BundleContext bundleContext, String providerId) throws Exception {
+		ServiceReference<PublicationStatus> reference = statusReference(bundleContext, providerId);
+		if (reference == null) {
+			return "";
+		}
+		PublicationStatus status = bundleContext.getService(reference);
+		try {
+			return status == null ? "" : String.valueOf(status.message());
+		} finally {
+			bundleContext.ungetService(reference);
+		}
+	}
+
+	/** The IRIs of a {@code dct:conformsTo} list. */
+	/**
+	 * What the OGC API Features root of the given configuration id declares it
+	 * conforms to, read from its {@code ConformanceDeclaration} service — the
+	 * same source the publication reads, so the assertions compare the
+	 * catalogue against the server rather than against a copy of its answer.
+	 */
+	private static List<String> declaredStandards(BundleContext bundleContext, String configId) throws Exception {
+		Collection<ServiceReference<ConformanceDeclaration>> references = bundleContext
+				.getServiceReferences(ConformanceDeclaration.class, "(data.atlas.config.id=" + configId + ")");
+		assertFalse(references.isEmpty(), () -> "no ConformanceDeclaration for '" + configId + "'");
+		ServiceReference<ConformanceDeclaration> reference = references.iterator().next();
+		ConformanceDeclaration declaration = bundleContext.getService(reference);
+		try {
+			return declaration.standards();
+		} finally {
+			bundleContext.ungetService(reference);
+		}
+	}
+
+	private static List<String> standards(List<terms.Standard> conformsTo) {
+		return conformsTo.stream().map(terms.Standard::getAbout).toList();
 	}
 
 	/** Polls the provider's {@code PublicationStatus} until it reports the wanted state. */

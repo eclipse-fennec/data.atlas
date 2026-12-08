@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
 import org.eclipse.fennec.persistence.repository.api.Repository;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -417,6 +418,75 @@ public class DataAtlasODataIntegrationTest {
 			assertEquals(304, CLIENT.send(revalidate, HttpResponse.BodyHandlers.ofString()).statusCode(),
 					() -> document + ": an unchanged document must answer 304 to its own ETag");
 		}
+	}
+
+	/**
+	 * emf.odata#162: the server states what it implements on every servlet
+	 * registration ({@code odata.versions}, {@code odata.conforms.to},
+	 * {@code odata.conformance.level}), which is where the DCAT publication's
+	 * defaults come from. Those are facts of the server, so this
+	 * configurator's deployment-wide {@code odata.*} pass-through must leave
+	 * them alone: a Configuration Admin property outranks a component
+	 * property ([OSGi Cmpn] 112.6), so passing one through would make the
+	 * root misreport itself to everything reading the registry.
+	 */
+	@Test
+	@Order(9)
+	void theServerStatesItsProtocolFactsAndThePassThroughCannotOverrideThem(
+			@InjectBundleContext BundleContext bundleContext) throws Exception {
+		assertEquals(200, awaitStatus(FILE_ROOT + "/Persons", 200));
+
+		ServiceReference<?> servlet = awaitServlet(bundleContext, "max-age=60");
+		assertEquals(ODataVersions.SUPPORTED, strings(servlet.getProperty(ODataVersions.VERSIONS_PROPERTY)),
+				"the root must state the versions emf.odata implements");
+		assertEquals(ODataVersions.SPECIFICATIONS, strings(servlet.getProperty(ODataVersions.CONFORMS_TO_PROPERTY)),
+				"the root must state the specification IRIs the DCAT publication defaults to");
+		assertEquals(ODataVersions.CONFORMANCE_LEVEL, servlet.getProperty(ODataVersions.CONFORMANCE_LEVEL_PROPERTY));
+
+		// a deployment sets the server's own key on the Data Atlas PID, next to
+		// a genuine pass-through key whose new value tells us the root has been
+		// rebuilt - so the assertion below cannot pass on a stale registration
+		Dictionary<String, Object> props = new Hashtable<>();
+		props.put("http.whiteboard.target", "(id=odataM10Http)");
+		props.put("odata.cache.control", "max-age=61");
+		props.put(ODataVersions.CONFORMS_TO_PROPERTY, "https://example.org/spec/not-odata");
+		odataConfig.update(props);
+
+		ServiceReference<?> rebuilt = awaitServlet(bundleContext, "max-age=61");
+		assertEquals(ODataVersions.SPECIFICATIONS, strings(rebuilt.getProperty(ODataVersions.CONFORMS_TO_PROPERTY)),
+				"the deployment must not be able to make the root misreport what it implements");
+
+		props.put("odata.cache.control", "max-age=60");
+		props.remove(ODataVersions.CONFORMS_TO_PROPERTY);
+		odataConfig.update(props);
+		assertEquals("max-age=60", awaitServlet(bundleContext, "max-age=60").getProperty("odata.cache.control"));
+	}
+
+	/**
+	 * The file root's servlet registration, once it carries the given
+	 * {@code odata.cache.control} - the pass-through key this test varies to
+	 * know a configuration change has reached the root.
+	 */
+	private static ServiceReference<?> awaitServlet(BundleContext bundleContext, String cacheControl)
+			throws Exception {
+		String filter = "(&(data.atlas.config.id=persons-odata)"
+				+ "(osgi.http.whiteboard.servlet.pattern=/odata-file/*)(odata.cache.control=" + cacheControl + "))";
+		long deadline = System.currentTimeMillis() + DEADLINE_MS;
+		while (System.currentTimeMillis() < deadline) {
+			ServiceReference<?>[] references = bundleContext.getAllServiceReferences(null, filter);
+			if (references != null && references.length > 0) {
+				return references[0];
+			}
+			Thread.sleep(250);
+		}
+		throw new AssertionError("no OData servlet matching " + filter + " after " + DEADLINE_MS + " ms");
+	}
+
+	/** A service property that is a {@code String[]}, as a list. */
+	private static List<String> strings(Object property) {
+		assertNotNull(property, "the property is not registered at all");
+		assertTrue(property instanceof String[], () -> "expected a String[], got " + property.getClass());
+		return List.of((String[]) property);
 	}
 
 	private static void awaitServiceGone(BundleContext bundleContext, String filter) throws Exception {
