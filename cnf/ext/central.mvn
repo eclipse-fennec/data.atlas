@@ -171,7 +171,11 @@ org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.workspace.library:
 # fennec DCAT.Atlas portal client + DCAT-AP.de model (Milestone 8: DCAT publication) —
 # the Fennec OData server (eclipse-fennec/emf.odata), used ONLY by the omittable odata
 # bundle's runtime wiring: the servlet/filter (runtime), the repository-backed QueryService
-# over the ReadRepository facade (persistence) and their dependencies
+# over the ReadRepository facade (persistence) and their dependencies.
+# protocol.api is the exception: constants only (no EMF, no servlet, no uses constraints,
+# emf.odata#162), so publication.dcat can state what an OData root implements without
+# wiring itself to the server runtime.
+org.eclipse.fennec.odata:org.eclipse.fennec.odata.protocol.api:0.1.0-SNAPSHOT
 org.eclipse.fennec.odata:org.eclipse.fennec.odata.runtime:0.1.0-SNAPSHOT
 org.eclipse.fennec.odata:org.eclipse.fennec.odata.persistence:0.1.0-SNAPSHOT
 org.eclipse.fennec.odata:org.eclipse.fennec.odata.persistence.api:0.1.0-SNAPSHOT

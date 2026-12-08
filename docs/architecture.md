@@ -153,6 +153,26 @@ Implemented today:
   (`dcat:DataService` with the public endpoint URL), its DataSets as
   `dcat:Dataset`, one `dcat:Distribution` per resolved export, and the
   membership links re-asserted on every sync (the portal's PUT replaces).
+  All three servable kinds are publishable, each described as what it is: a
+  REST service by its OpenAPI document, an OData root by its `$metadata` and
+  the OData specifications it serves, an OGC API Features root by its OpenAPI
+  document and the OGC API Features core standard — the specifications as
+  `dct:conformsTo` (data.atlas#47). Which specification an endpoint
+  implements is a property of the server behind it, not of the configuration
+  model, and this bundle keeps no copy of either answer: emf.odata states its
+  own as constants (`ODataVersions.SPECIFICATIONS` of the constants-only
+  `…odata.protocol.api` bundle, emf.odata#162 — every root of one server
+  implements the same versions), emf.ogc.features as a `ConformanceDeclaration`
+  service **per root** (emf.ogc.features#39 — conformance is not fixed, it
+  grows with the filter languages installed beside the root, so only the
+  running root knows it; `…ogc.features.api.conformance` is a package with no
+  `uses:` constraints, so reading it pulls in neither EMF nor the feature SPI).
+  A root that has not declared yet is published as conforming to the core
+  standard and corrected on the next sync. The deployment can state something
+  else instead (`odata.conforms.to` / `ogc.features.conforms.to` on the
+  publication PID, env-backed; unset is what lets the servers answer), with the
+  value validated against the portal's own `AboutIsIri` constraint before
+  anything is sent.
   Providers that disappear from the configuration are withdrawn. The portal is
   never on the critical path: all portal I/O runs off the config events on one
   worker, transient failures retry, portal-side refusals become a non-retried
@@ -196,9 +216,18 @@ Implemented today:
   query-defined DataSets over file inputs. Fail-early gating: no key, a
   query-defined DataSet, colliding set names/types or two inputs for one
   package keep the entity set down with a loud log; roots follow the M4
-  lifecycle (torn down on removal, rebuilt on change). DCAT publication maps
+  lifecycle (torn down on removal, rebuilt on change). Deployment-wide
+  `odata.*` keys of the Data Atlas PID are passed through to every root, with
+  one exception: the three properties the server states about *itself*
+  (`odata.versions`, `odata.conforms.to`, `odata.conformance.level`,
+  emf.odata#162) are not, because a Configuration Admin property outranks a
+  component property ([OSGi Cmpn] 112.6) and passing one through would make
+  the root misreport what it implements to everything reading the registry. DCAT publication maps
   an OData root DataService-first: the root as `endpointURL`, its `$metadata`
-  as `endpointDescription`, one JSON distribution per entity set.
+  as `endpointDescription` and as the entity set distribution's
+  `dct:conformsTo`, the OData specifications the server serves (4.0 and 4.01,
+  negotiated per request) as the service's own `dct:conformsTo`
+  (data.atlas#47), one JSON distribution per entity set.
 - **OGC API Features serving** (data.atlas#16): the omittable
   `ogc` bundle follows the OData pattern — it tracks `OgcFeaturesDataService`
   configuration services and the `ReadRepository`s of their inputs and

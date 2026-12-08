@@ -3,7 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:configuration="https://eclipse.org/fennec/data/atlas/configuration/1.0.0"
     xmlns:atlasconfig="https://eclipse.org/fennec/atlas/configuration/1.0.0"
-    name="dcat-example" description="Example Data Atlas instance whose REST service is published to a DCAT.Atlas portal (Milestone 8).">
+    name="dcat-example" description="Example Data Atlas instance whose REST and OData services are published to a DCAT.Atlas portal (Milestone 8).">
   <dataInputs xsi:type="atlasconfig:FileDataInput" id="persons-file" uri="data/persons.xmi">
     <supportedEClasses href="model/person.ecore#//Person"/>
   </dataInputs>
@@ -15,6 +15,21 @@
       description="REST endpoint publishing the example persons." urlContext="/example"
       publication="open-data">
     <configuration id="persons-rest-config" dataSet="persons" path="persons"/>
+  </services>
+  <!-- the same persons as an OData v4.01 service root, published with the same
+       declaration: the catalog entry names the root as endpoint, its $metadata
+       document as endpointDescription, and the OData specification as
+       dct:conformsTo (data.atlas#47). The entity set gets its own DataSet, so
+       its dcat:Dataset is not the REST service's (data.atlas#24) -->
+  <dataSets id="persons-odata-set" name="Persons" description="The example persons as an OData entity set."
+      dataInput="persons-file">
+    <inputType href="model/person.ecore#//Person"/>
+    <outputType href="model/person.ecore#//Person"/>
+  </dataSets>
+  <services xsi:type="configuration:ODataDataService" id="persons-odata" name="Persons OData"
+      description="OData service root publishing the example persons." urlContext="/odata/persons"
+      publication="open-data">
+    <configuration id="persons-odata-config" dataSet="persons-odata-set" entitySetName="Persons"/>
   </services>
   <publications id="open-data" catalog="example" publisherName="Eclipse Fennec Data Atlas example"
       licenseUri="http://dcat-ap.de/def/licenses/dl-by-de/2.0"

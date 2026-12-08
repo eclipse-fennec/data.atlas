@@ -33,6 +33,7 @@ import org.eclipse.fennec.atlas.configuration.DataInput;
 import org.eclipse.fennec.data.atlas.configuration.DataSet;
 import org.eclipse.fennec.data.atlas.configuration.ODataDataService;
 import org.eclipse.fennec.data.atlas.configuration.ODataDataServiceConfiguration;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
 import org.eclipse.fennec.persistence.helper.CompositeIds;
 import org.eclipse.fennec.persistence.repository.RepositoryConstants;
 import org.eclipse.fennec.persistence.repository.api.ReadRepository;
@@ -95,7 +96,9 @@ import org.osgi.service.servlet.whiteboard.annotations.RequireHttpWhiteboard;
  * {@value #PROP_HTTP_CONTEXT} — an optional servlet-context selector; and any
  * {@code odata.*} limit or CORS key of the servlet PID, passed through to every
  * root this configurator creates (a root's own {@code odata.model.*} keys and
- * {@code odata.max.top}, derived from the model, are not overridable here).
+ * {@code odata.max.top}, derived from the model, are not overridable here, and
+ * neither are the protocol facts the server states about itself - see
+ * {@link #PROTOCOL_FACTS}).
  * </p>
  */
 @Component(configurationPid = ODataEndpointConfigurator.PID,
@@ -120,6 +123,28 @@ public class ODataEndpointConfigurator {
 	private static final String KEY_MODEL_PACKAGES = "odata.model.packages";
 	private static final String KEY_MODEL_ENTITY_SETS = "odata.model.entitysets";
 	private static final String KEY_MAX_TOP = "odata.max.top";
+	/**
+	 * What the OData server states about itself on every servlet registration
+	 * (emf.odata#162) - the versions it implements, their specification IRIs
+	 * and its conformance level. Facts of the server, not deployment settings,
+	 * so they are never passed through: a component property ranks BELOW
+	 * Configuration Admin ([OSGi Cmpn] 112.6), so passing one through would
+	 * make the servlet misreport itself to anything reading the registry. The
+	 * key a deployment wants when it means to state something else is
+	 * {@code odata.conforms.to} of the DCAT publication PID, which is what the
+	 * catalogue publishes.
+	 *
+	 * <p>
+	 * The server warns about such an override itself since emf.odata#164; this
+	 * keeps it from arising through the pass-through in the first place, and
+	 * says where the statement belongs instead
+	 * ({@link #diagnoseProtocolFacts(Map)}).
+	 * </p>
+	 */
+	private static final Set<String> PROTOCOL_FACTS = Set.of(ODataVersions.VERSIONS_PROPERTY,
+			ODataVersions.CONFORMS_TO_PROPERTY, ODataVersions.CONFORMANCE_LEVEL_PROPERTY);
+	/** Where a deployment states something else for the catalogue, if it means to. */
+	private static final String DCAT_PUBLICATION_PID = "org.eclipse.fennec.data.atlas.publication.dcat";
 	private static final String KEY_QUERY_SERVICE_TARGET = "QueryService.target";
 	/**
 	 * The backend's DS reference is named {@code repository} (emf.odata#111), so its
@@ -162,12 +187,39 @@ public class ODataEndpointConfigurator {
 	public ODataEndpointConfigurator(@Reference ConfigurationAdmin configAdmin, Map<String, Object> settings) {
 		this.configAdmin = configAdmin;
 		this.settings = settings == null ? Map.of() : settings;
+		diagnoseProtocolFacts(this.settings);
 	}
 
 	@Modified
 	synchronized void modified(Map<String, Object> settings) {
 		this.settings = settings == null ? Map.of() : settings;
+		diagnoseProtocolFacts(this.settings);
 		reconcile();
+	}
+
+	/**
+	 * Warns about a configured protocol fact that contradicts what the OData
+	 * server implements (emf.odata#164). The detection and the wording are the
+	 * server's own, so every consumer of its facts says the same thing; what
+	 * is added here is where to put the statement instead, which is specific
+	 * to the Data Atlas. A value that merely restates the truth is not
+	 * reported - {@link ODataVersions#overrides(Map)} compares the items, not
+	 * the spelling.
+	 *
+	 * <p>
+	 * The key never reaches the server either (see {@link #PROTOCOL_FACTS}),
+	 * so this is a diagnosis of the deployment's intent, not of a wrong
+	 * registration: prevention first, and the warning so the silence is not
+	 * mistaken for the setting having worked.
+	 * </p>
+	 */
+	private static void diagnoseProtocolFacts(Map<String, Object> settings) {
+		for (ODataVersions.FactOverride override : ODataVersions.overrides(settings)) {
+			LOG.log(Level.WARNING, () -> PID + ": " + override.describe()
+					+ " This configurator does not pass the key on, so the roots keep stating what "
+					+ "the server implements. To publish something else in the DCAT catalogue, set '"
+					+ override.property() + "' on " + DCAT_PUBLICATION_PID + " instead.");
+		}
 	}
 
 	@Deactivate
@@ -393,13 +445,21 @@ public class ODataEndpointConfigurator {
 		}
 	}
 
-	/** Deployment-wide {@code odata.*} limits/CORS, except what the model derives. */
+	/**
+	 * Deployment-wide {@code odata.*} limits/CORS, except what the model
+	 * derives and what the server states about itself.
+	 */
 	private void passThrough(Dictionary<String, Object> props) {
 		settings.forEach((key, value) -> {
-			if (key.startsWith("odata.") && !key.startsWith("odata.model.") && !KEY_MAX_TOP.equals(key)
-					&& value != null) {
-				props.put(key, value);
+			if (!key.startsWith("odata.") || key.startsWith("odata.model.") || KEY_MAX_TOP.equals(key)
+					|| value == null) {
+				return;
 			}
+			if (PROTOCOL_FACTS.contains(key)) {
+				// diagnosed once per configuration by diagnoseProtocolFacts, not once per root
+				return;
+			}
+			props.put(key, value);
 		});
 	}
 

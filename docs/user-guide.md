@@ -970,6 +970,13 @@ cache regardless: if it still reports an outdated model, close Excel and
 delete `%LOCALAPPDATA%\Microsoft\Office\16.0\PowerQuery\Cache`. A Data Atlas without the `odata` bundle serves no OData and is
 otherwise unchanged; a declared `ODataDataService` is then ignored.
 
+An `ODataDataService` can be declared for
+[DCAT publication](#publishing-to-a-dcat-portal) like any other service kind:
+the root becomes a `dcat:DataService` whose `endpointDescription` is its
+`$metadata` document and whose `dct:conformsTo` names the OData
+specifications it serves, with one `application/json` distribution per entity
+set.
+
 ### Serving OGC API Features
 
 An `OgcFeaturesDataService` publishes DataSets as **one OGC API - Features
@@ -1182,7 +1189,11 @@ regardless.
 Publication is declared in the configuration model: a `DcatPublication` (a
 type of the shared atlas configuration model; the `publications` element needs
 no `xsi:type`) in the root's `publications` registry, referenced from the `DataService` (a
-`DataSet` can reference its own to override catalog or metadata):
+`DataSet` can reference its own to override catalog or metadata). **Nothing is
+published that does not declare it** — a service without a `publication`
+reference never reaches the portal, whatever its kind. All three servable
+kinds can be declared: `RestDataService`, `ODataDataService` and
+`OgcFeaturesDataService`.
 
 ```xml
 <services xsi:type="configuration:RestDataService" id="persons-rest" name="Persons REST"
@@ -1276,11 +1287,80 @@ mapping is DataService-first, matching the model's own structure:
 
 | Data Atlas | Portal | Key content |
 |---|---|---|
-| `DataService` | `dcat:DataService` | endpoint URL = public base + `urlContext` |
+| `DataService` | `dcat:DataService` | endpoint URL = public base + `urlContext`, an `endpointDescription` and a `dct:conformsTo` where the kind has one |
 | `DataSet` | `dcat:Dataset` | title/description/keywords/themes, linked `servesDataset` and into the catalog |
 | resolved `DistributionExport` | `dcat:Distribution` | access URL = the endpoint that serves it, media type, license |
 
-The distributions mirror exactly what the endpoint serves: the resolved
+What a `dcat:Distribution` *is* depends on the service kind, because the
+endpoint is a different thing in each:
+
+| Service kind | Endpoint | `endpointDescription` | `dct:conformsTo` | One distribution per |
+|---|---|---|---|---|
+| `RestDataService` | public base + `/rest` + `urlContext` | `…/openapi.json`, if `openAPI` is on | *(none — no specification to name)* | resolved `DistributionExport` (JSON and XMI when none are declared) |
+| `ODataDataService` | public base + `urlContext` | `…/$metadata` (the CSDL document) | OData [v4.0](https://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part1-protocol.html) and [v4.01](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html) Part 1: Protocol | entity set, `application/json`, conforming to the root's `$metadata` |
+| `OgcFeaturesDataService` | public base + `urlContext` | `…/api` (the OpenAPI document) | [OGC API - Features - Part 1: Core](http://www.opengis.net/doc/IS/ogcapi-features-1/1.0) | collection, `application/geo+json`, at `…/collections/<id>/items` |
+
+Only REST services sit below `/rest`; OData and OGC roots mount directly on
+the HTTP runtime, and the catalog entry says so (see
+[`DATA_ATLAS_PUBLIC_BASE_URL`](#common)).
+
+#### Which specification an endpoint conforms to
+
+Which specification an endpoint implements is a property of the **server**
+behind it, not of the configuration model — so it is not declared per service,
+and the Data Atlas does not keep its own copy. Both servers state it
+themselves, and each is asked in the way its answer is shaped:
+
+| Kind | Where the statement comes from | Why |
+|------|-------------------------------|-----|
+| `ODataDataService` | `ODataVersions.SPECIFICATIONS`, a constant of emf.odata | every root of one server implements the same versions, so a constant is the whole truth |
+| `OgcFeaturesDataService` | the `ConformanceDeclaration` service of **that root** | conformance is not fixed: it grows with the filter languages installed beside the root |
+
+For OData this means both versions are stated, because a root really does
+serve either — it negotiates per request on `OData-MaxVersion` and advertises
+`Org.OData.Core.V1.ODataVersions = "4.0 4.01"` in its own `$metadata`.
+
+For OGC API Features it means the catalog entry says what that root actually
+answers at `/conformance`: OGC API - Features Part 1 alone for a plain root,
+and Part 1, Part 3 and CQL2 for a root with a filter language beside it. A
+root whose servlet is not up yet — publication can precede it — is published
+as conforming to the core standard, and the entry is corrected to the root's
+own answer on the next sync.
+
+> A filter language installed **after** a root is published does not by itself
+> re-sync the catalog: the declaration service is not re-registered, only its
+> answer changes. The next configuration change picks it up. Install what a
+> root is meant to serve before, or alongside, the configuration that
+> publishes it.
+
+A deployment that means to state something else can, without waiting for a
+new Data Atlas or touching the servers:
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DATA_ATLAS_ODATA_CONFORMS_TO` | *(what the emf.odata server states)* | Whitespace-separated IRIs an OData root is published as conforming to |
+| `DATA_ATLAS_OGC_FEATURES_CONFORMS_TO` | *(what each OGC root declares)* | Whitespace-separated IRIs an OGC API Features root is published as conforming to |
+
+They map to `odata.conforms.to` / `ogc.features.conforms.to` on the
+publication PID, so a Config Admin consumer can pass a real `String[]`
+instead. **Unset or empty keeps the servers' own statements** — an empty
+environment variable does not erase them. Setting either value takes the
+server out of the loop for that kind, including the per-root distinction for
+OGC: one list is then published for every root of that kind.
+
+Each value must be an IRI: that is what the portal's own model validation
+(`AboutIsIri`) enforces, and a value that fails it is diagnosed as a
+configuration error — naming the key and the offending value — rather than
+sent and refused.
+
+> Both servers publish what they implement, so the Data Atlas reads it instead
+> of defaulting it:
+> [emf.odata#162](https://github.com/eclipse-fennec/emf.odata/issues/162) and
+> [emf.ogc.features#39](https://github.com/eclipse-fennec/emf.ogc.features/issues/39).
+> A configuration cannot make an OData root misreport itself either
+> ([emf.odata#164](https://github.com/eclipse-fennec/emf.odata/issues/164)).
+
+The REST distributions mirror exactly what the endpoint serves: the resolved
 exports, or the runtime defaults (JSON and XMI) when none are declared. The
 registration is idempotent and re-runs in full on every configuration change;
 a provider that disappears from the configuration is **withdrawn** from the
@@ -1316,6 +1396,8 @@ Both images are configured through environment variables.
 | `DATA_ATLAS_HTTP_PORT` | `8080` | HTTP port of the REST endpoints |
 | `DATA_ATLAS_PUBLIC_BASE_URL` | *(unset)* | Public base URL this instance is reachable under — the host, without `/rest`: REST services are advertised below `/rest`, OData and OGC roots directly under it. The endpoint/distribution base of [DCAT publications](#publishing-to-a-dcat-portal) and of the OGC roots' links. Only needed when publications are declared or an OGC root sits behind a proxy |
 | `DATA_ATLAS_DCAT_RETRY_INTERVAL` | `30000` | Retry interval (ms) for transiently failed DCAT portal registrations |
+| `DATA_ATLAS_ODATA_CONFORMS_TO` | *(this release's OData specifications)* | Whitespace-separated IRIs an OData root is published as conforming to; see [Which specification an endpoint conforms to](#which-specification-an-endpoint-conforms-to). Empty keeps the default |
+| `DATA_ATLAS_OGC_FEATURES_CONFORMS_TO` | *(this release's OGC API Features specification)* | The same for OGC API Features roots |
 
 ### File variant
 

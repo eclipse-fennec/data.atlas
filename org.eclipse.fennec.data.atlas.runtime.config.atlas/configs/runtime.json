@@ -34,6 +34,8 @@
 	"org.eclipse.fennec.data.atlas.publication.dcat": {
 		"public.base.url": "$[env:DATA_ATLAS_PUBLIC_BASE_URL;default=]",
 		"rest.context.path": "rest",
-		"retry.interval.ms": "$[env:DATA_ATLAS_DCAT_RETRY_INTERVAL;default=30000]"
+		"retry.interval.ms": "$[env:DATA_ATLAS_DCAT_RETRY_INTERVAL;default=30000]",
+		"odata.conforms.to": "$[env:DATA_ATLAS_ODATA_CONFORMS_TO;default=]",
+		"ogc.features.conforms.to": "$[env:DATA_ATLAS_OGC_FEATURES_CONFORMS_TO;default=]"
 	}
 }

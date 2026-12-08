@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
@@ -30,6 +32,9 @@ import org.eclipse.fennec.data.atlas.configuration.OgcFeaturesDataService;
 import org.eclipse.fennec.data.atlas.configuration.OgcFeaturesDataServiceConfiguration;
 import org.eclipse.fennec.data.atlas.configuration.RestDataService;
 import org.eclipse.fennec.data.atlas.configuration.RestDataServiceConfiguration;
+import org.eclipse.fennec.odata.protocol.api.ODataVersions;
+import org.eclipse.fennec.ogc.features.api.conformance.ConformanceClasses;
+import org.eclipse.fennec.ogc.features.api.conformance.ConformanceDeclaration;
 
 import dcat.DcatFactory;
 import dcat.DcatResource;
@@ -38,6 +43,7 @@ import foaf.FoafFactory;
 import rdf.PlainLiteral;
 import rdf.RdfFactory;
 import terms.LicenseDocument;
+import terms.Standard;
 import terms.TermsFactory;
 import vcard.Organization;
 import vcard.VcardFactory;
@@ -50,7 +56,15 @@ import vcard.VcardFactory;
  * {@code DistributionExport} (REST) or one per entity set (OData — the
  * textbook {@code dcat:DataService}: the service root is the
  * {@code endpointURL}, its {@code $metadata} document the
- * {@code endpointDescription}, each entity set a JSON distribution).
+ * {@code endpointDescription} and the {@code dct:conformsTo} of every entity
+ * set's distribution, each entity set a JSON distribution).
+ *
+ * <p>
+ * A root that speaks a specified protocol says so (data.atlas#47): the OData
+ * and OGC API Features service entries carry the specification document as
+ * {@code dct:conformsTo}. A REST service has no such specification - its
+ * OpenAPI document, where one is served, is its {@code endpointDescription}.
+ * </p>
  *
  * <p>
  * Metadata is derived by default and overridden explicitly (DA-DCAT-8): an
@@ -74,6 +88,119 @@ final class DcatMapper {
 	private static final String IANA_MEDIA_TYPES = "http://www.iana.org/assignments/media-types/";
 	/** The collection annotation of emf.ogc.features (its {@code id} detail names the collection). */
 	private static final String OGC_FEATURES_SOURCE = "https://eclipse.org/fennec/ogc/features";
+
+	/**
+	 * The specification an OGC API Features root is stated to conform to while
+	 * the root itself has not said ({@code dct:conformsTo}, data.atlas#47) -
+	 * the core standard, which every root satisfies. The protocol has no
+	 * registered DCAT-AP vocabulary entry; DCAT's own practice is to name the
+	 * specification document, as the catalogued service is a protocol
+	 * endpoint, not a schema.
+	 *
+	 * <p>
+	 * Which specification an endpoint implements is a fact of the server
+	 * behind it, not of this configuration model, and both servers now say so
+	 * themselves: emf.odata as the constants of {@link ODataVersions}
+	 * (emf.odata#162 - the versions are fixed per server, so a constant is the
+	 * whole truth), emf.ogc.features as a {@link ConformanceDeclaration}
+	 * service per root (emf.ogc.features#39 - its conformance is NOT fixed, it
+	 * grows with the filter languages installed beside the root, so only the
+	 * running root knows it). This constant is therefore a fallback, not the
+	 * answer: it is what a root is published as conforming to before its
+	 * declaration is readable. Either way a deployment can state something
+	 * else through {@link DcatPublicationConfigurator#ODATA_CONFORMS_TO} and
+	 * {@link DcatPublicationConfigurator#OGC_FEATURES_CONFORMS_TO}.
+	 * </p>
+	 */
+	static final String OGC_FEATURES_CORE_SPECIFICATION = ConformanceClasses.FEATURES_PART_1_STANDARD;
+
+	/** The CSDL document of an OData root, relative to its service root. */
+	private static final String ODATA_METADATA = "/$metadata";
+
+	/**
+	 * What the portal's model validation accepts as an {@code rdf:about} IRI
+	 * (the dcat.atlas model's {@code AboutIsIri} OCL constraint on
+	 * {@code rdf:IdentifiedResource}). A configured specification that fails
+	 * it is refused by the portal, which parks the provider in the
+	 * non-retried ERROR state - so it is diagnosed here, with the rest of the
+	 * configuration errors, instead.
+	 */
+	private static final Pattern IRI = Pattern.compile("[A-Za-z][A-Za-z0-9+.\\-]*:\\S*");
+
+	/**
+	 * What the deployment - not the configuration model - contributes to a
+	 * plan: where this Data Atlas is reachable from the portal's consumers,
+	 * and which specifications its endpoint kinds implement.
+	 *
+	 * <p>
+	 * A {@code conformsTo} list that is unset, empty or all-blank falls back
+	 * to this release's defaults, so the common deployment states something
+	 * correct without configuring anything (and an empty
+	 * {@code $[env:...;default=]} in the runtime Configurator does not erase
+	 * the statement).
+	 * </p>
+	 */
+	record Deployment(String publicBaseUrl, String restContextPath, List<String> odataConformsTo,
+			List<String> ogcFeaturesConformsTo) {
+
+		/**
+		 * What an OData root implements, as the server itself states it: every
+		 * version it negotiates on {@code OData-MaxVersion} and advertises in
+		 * its own {@code Org.OData.Core.V1.ODataVersions} annotation, as the
+		 * canonical OASIS specification IRIs. Read from emf.odata rather than
+		 * repeated here, so a version the server gains or drops reaches the
+		 * catalogue with the bundle that made the change. A constant is the
+		 * whole truth here: every root of one server implements the same
+		 * versions.
+		 */
+		static final List<String> ODATA_DEFAULT = ODataVersions.SPECIFICATIONS;
+		/** What an OGC API Features root is published as while it has not said. */
+		static final List<String> OGC_FEATURES_DEFAULT = List.of(OGC_FEATURES_CORE_SPECIFICATION);
+
+		Deployment {
+			odataConformsTo = cleaned(odataConformsTo);
+			ogcFeaturesConformsTo = cleaned(ogcFeaturesConformsTo);
+		}
+
+		/**
+		 * Trimmed, blank-free, immutable - EMPTY when the deployment
+		 * configured nothing, which is what the callers below read as "do not
+		 * state something else". Entries are split on whitespace, so one
+		 * configuration value can carry several specifications: an IRI holds
+		 * none, and a deployment that configures through a single environment
+		 * variable has no other way to name two (as OData itself writes its
+		 * versions, {@code "4.0 4.01"}).
+		 */
+		private static List<String> cleaned(List<String> configured) {
+			return configured == null ? List.of()
+					: configured.stream().filter(value -> value != null && !value.isBlank())
+							.flatMap(value -> Stream.of(value.trim().split("\\s+"))).toList();
+		}
+
+		/** The deployment's statement if it made one, else the server's own. */
+		List<String> odataSpecifications() {
+			return odataConformsTo.isEmpty() ? ODATA_DEFAULT : odataConformsTo;
+		}
+
+		/**
+		 * The deployment's statement if it made one, else what this very root
+		 * declares it conforms to, else the core standard every root
+		 * satisfies. The middle case is the usual one and the only one that
+		 * can name Part 3 and CQL2, which a root earns by what is installed
+		 * beside it rather than by how it is configured.
+		 *
+		 * @param declared the standards of the root's
+		 *                 {@link ConformanceDeclaration}, empty when it has
+		 *                 none (the root is not up, or this is a Data Atlas
+		 *                 without the OGC server)
+		 */
+		List<String> ogcFeaturesSpecifications(List<String> declared) {
+			if (!ogcFeaturesConformsTo.isEmpty()) {
+				return ogcFeaturesConformsTo;
+			}
+			return declared == null || declared.isEmpty() ? OGC_FEATURES_DEFAULT : declared;
+		}
+	}
 
 	/** Everything one sync run registers and links for one provider. */
 	record ProviderPlan(String portal, String catalog, String serviceId, dcat.DataService dcatService,
@@ -101,21 +228,27 @@ final class DcatMapper {
 	/**
 	 * Builds the full registration plan of one published DataService.
 	 *
-	 * @param service         the provider, its publication resolved and non-null
-	 * @param publicBaseUrl   the deployment-supplied public base the Data Atlas is
-	 *                        reachable under (DA-DCAT-13): the host, without a
-	 *                        mount prefix
-	 * @param restContextPath the context path the REST whiteboard mounts
-	 *                        {@code RestDataService}s under (the Data Atlas
-	 *                        runtime: {@code rest}); OData and OGC API Features
-	 *                        roots mount directly on the HTTP runtime and get no
-	 *                        prefix (data.atlas#19)
+	 * @param service    the provider, its publication resolved and non-null
+	 * @param deployment what the deployment contributes: the public base the
+	 *                   Data Atlas is reachable under (DA-DCAT-13 - the host,
+	 *                   without a mount prefix), the context path the REST
+	 *                   whiteboard mounts {@code RestDataService}s under (the
+	 *                   Data Atlas runtime: {@code rest}; OData and OGC API
+	 *                   Features roots mount directly on the HTTP runtime and
+	 *                   get no prefix, data.atlas#19), and the specifications
+	 *                   it wants its endpoint kinds published as implementing
+	 * @param declaredStandards what this very root says it conforms to, from
+	 *                   its {@code ConformanceDeclaration} (OGC API Features
+	 *                   only, where conformance is not a constant of the
+	 *                   server); empty when the root has not said, which falls
+	 *                   back to the core standard
 	 * @throws PublicationConfigException when mandatory metadata is missing or
 	 *                                    the provider kind is not publishable
 	 */
-	static ProviderPlan plan(DataAtlasService service, String publicBaseUrl, String restContextPath)
+	static ProviderPlan plan(DataAtlasService service, Deployment deployment, List<String> declaredStandards)
 			throws PublicationConfigException {
 		DcatPublication publication = service.getPublication();
+		String publicBaseUrl = deployment.publicBaseUrl();
 		List<String> problems = new ArrayList<>();
 		if (publicBaseUrl == null || publicBaseUrl.isBlank()) {
 			problems.add("no public base URL is configured (set " + DcatPublicationConfigurator.PID
@@ -132,20 +265,40 @@ final class DcatMapper {
 		}
 
 		String endpointUrl = problems.isEmpty()
-				? join(publicBaseUrl, mountPrefix(service, restContextPath) + basePath(service))
+				? join(publicBaseUrl, mountPrefix(service, deployment.restContextPath()) + basePath(service))
 				: null;
 		dcat.DataService dcatService = DcatFactory.eINSTANCE.createDataService();
 		if (endpointUrl != null) {
 			dcatService.getEndpointURL().add(endpointUrl);
 			if (service instanceof ODataDataService) {
 				// the CSDL document describes the service (DCAT-AP: endpointDescription)
-				dcatService.getEndpointDescription().add(endpointUrl + "/$metadata");
+				dcatService.getEndpointDescription().add(endpointUrl + ODATA_METADATA);
 			} else if (service instanceof OgcFeaturesDataService) {
 				// the OpenAPI document of the API root describes the service
 				dcatService.getEndpointDescription().add(endpointUrl + "/api");
 			} else if (service instanceof RestDataService rest && rest.isOpenAPI()) {
 				// the REST bundle serves the service's OpenAPI document
 				dcatService.getEndpointDescription().add(endpointUrl + "/openapi.json");
+			}
+		}
+		// the protocol the root speaks, where it is a specified one (data.atlas#47):
+		// a property of the server behind the endpoint, so the deployment states
+		// it and this release only defaults it
+		String conformsToKey = null;
+		List<String> specifications = List.of();
+		if (service instanceof ODataDataService) {
+			conformsToKey = DcatPublicationConfigurator.ODATA_CONFORMS_TO;
+			specifications = deployment.odataSpecifications();
+		} else if (service instanceof OgcFeaturesDataService) {
+			conformsToKey = DcatPublicationConfigurator.OGC_FEATURES_CONFORMS_TO;
+			specifications = deployment.ogcFeaturesSpecifications(declaredStandards);
+		}
+		for (String specification : specifications) {
+			if (IRI.matcher(specification).matches()) {
+				dcatService.getConformsTo().add(standard(specification));
+			} else {
+				problems.add("'" + specification + "' is not an IRI and cannot be published as "
+						+ "dct:conformsTo (" + DcatPublicationConfigurator.PID + " / " + conformsToKey + ")");
 			}
 		}
 		applyResourceMetadata(dcatService, publication, service.getName(), service.getDescription(), null,
@@ -265,8 +418,15 @@ final class DcatMapper {
 		List<DistributionPlan> distributions = new ArrayList<>();
 		if (shape == Shape.ODATA) {
 			// one entity set = one distribution: OData JSON is the protocol's format
-			distributions.add(planDistribution("odata", "application/json", dataSetUrl, publication, where,
-					problems));
+			DistributionPlan entitySet = planDistribution("odata", "application/json", dataSetUrl, publication,
+					where, problems);
+			if (endpointUrl != null) {
+				// the root's CSDL document is the schema the entity set's JSON
+				// conforms to (data.atlas#47)
+				entitySet.dcatDistribution().getConformsTo()
+						.add(standard(endpointUrl + ODATA_METADATA));
+			}
+			distributions.add(entitySet);
 		} else if (shape == Shape.OGC_FEATURES) {
 			// one collection = one distribution: its items as GeoJSON
 			distributions.add(planDistribution("ogc-features", "application/geo+json", dataSetUrl, publication,
@@ -469,6 +629,17 @@ final class DcatMapper {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * A {@code dct:conformsTo} value. The IRI is the whole statement - DCAT-AP
+	 * identifies a standard by its IRI, and a configured one carries no title
+	 * this bundle could invent.
+	 */
+	private static Standard standard(String about) {
+		Standard standard = TermsFactory.eINSTANCE.createStandard();
+		standard.setAbout(about);
+		return standard;
 	}
 
 	private static PlainLiteral literal(String value, String language) {

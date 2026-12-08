@@ -1,18 +1,23 @@
 # DCAT publication setup (Milestone 8, data.atlas#4): a DCAT.Atlas portal and a
-# file-mode Data Atlas whose example configuration declares its REST service for
-# open-data publication. The Data Atlas registers the service, its dataset and
-# the distributions with the portal and keeps them in sync; taking the portal
-# down does not disturb the served data.
+# file-mode Data Atlas whose example configuration declares its REST service and
+# its OData root for open-data publication. The Data Atlas registers the
+# services, their datasets and the distributions with the portal and keeps them
+# in sync; taking the portal down does not disturb the served data.
 #
 #   docker compose -f docker-compose-dcat.yml up
 #
 #   Data Atlas:   http://localhost:8082/rest/example/persons
+#                 http://localhost:8082/odata/persons/Persons
 #   DCAT.Atlas:   http://localhost:8084/rest
 #
 #   # the published dataset, as the portal serves it
 #   curl -H "Accept: application/rdf+xml" http://localhost:8084/rest/datasets/persons
 #   # its distribution URL points back at the Data Atlas endpoint
 #   curl -H "Accept: application/json" http://localhost:8082/rest/example/persons
+#
+#   # the OData root: $metadata as endpointDescription, the OData specification
+#   # as dct:conformsTo (data.atlas#47)
+#   curl -H "Accept: application/rdf+xml" http://localhost:8084/rest/data-services/persons-odata
 #
 # The portal runs WITHOUT the DCAT-AP.de SHACL shapes here: they are AGPL-3.0
 # and deliberately not distributed with either project (see the dcat.atlas
