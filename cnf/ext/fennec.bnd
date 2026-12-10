@@ -30,7 +30,8 @@
 	fennecEMFCommonModels,\
 	fennecPersistence,\
 	jakartaREST,\
-	fennecCodec
+	fennecCodec,\
+	fennecOData
 
 base-version: 1.0.0
 javac.source: 21

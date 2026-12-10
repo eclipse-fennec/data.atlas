@@ -238,8 +238,8 @@ slf4j.runpath: \
 	org.glassfish.jersey.media.jersey-media-sse;version='[3.1.12,3.1.13)';startlevel=1139,\
 	org.locationtech.jts.jts-core;version='[1.20.0,1.20.1)';startlevel=1140,\
 	org.mongodb.bson;version='[5.16.0,5.16.1)';startlevel=1141,\
-	org.mongodb.driver-core;version='[5.14.0,5.14.1)';startlevel=1142,\
-	org.mongodb.driver-sync;version='[5.14.0,5.14.1)';startlevel=1143,\
+	org.mongodb.driver-core;version='[5.16.0,5.16.1)';startlevel=1142,\
+	org.mongodb.driver-sync;version='[5.16.0,5.16.1)';startlevel=1143,\
 	org.objectweb.asm;version='[9.11.1,9.11.2)';startlevel=1144,\
 	org.objectweb.asm.commons;version='[9.11.1,9.11.2)';startlevel=1145,\
 	org.objectweb.asm.tree;version='[9.11.1,9.11.2)';startlevel=1146,\
