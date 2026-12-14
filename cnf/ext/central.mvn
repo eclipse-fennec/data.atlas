@@ -110,7 +110,7 @@ org.locationtech.jts:jts-core:1.20.0
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:0.1.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:0.1.0-SNAPSHOT
 # client.impl imports org.eclipse.fennec.model.utilities (the Response wrapper of a collection
 # listing, dcat.atlas#85 idsManagedBy) since 2026-12-02 - see the dcat.atlas client guide
 org.eclipse.fennec.models:org.eclipse.fennec.model:0.1.0-SNAPSHOT
@@ -119,11 +119,11 @@ org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.1.0-SNAPSHO
 # the shared atlas configuration model (fennec.models#10): data sources, data inputs and the
 # DataProvider/DataService bases the Data Atlas configuration model builds on; JPADataInput lives
 # in its JPA extension, which is not part of the models library (it depends on persistence.orm)
-org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:1.0.0-SNAPSHOT
-org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.jpa.model:1.0.0-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.jpa.model:0.1.0-SNAPSHOT
 # its QVT-O extension (fennec.models#12): QvtoDataTransformation, the QVT-O binding of the shared
 # DataTransformation (compiled AST or .qvto source)
-org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.qvto.model:1.0.0-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.qvto.model:0.1.0-SNAPSHOT
 
 # MariaDB / MySQL data sources (data.atlas#26): the daanse providers behind the
 # JdbcDriver literals mariadb / mysql, and the drivers they import
