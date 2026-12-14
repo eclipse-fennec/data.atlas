@@ -131,9 +131,9 @@ slf4j.runpath: \
 	org.eclipse.emf.common;version='[2.47.0,2.47.1)';startlevel=1032,\
 	org.eclipse.emf.ecore;version='[2.44.0,2.44.1)';startlevel=1033,\
 	org.eclipse.emf.ecore.xmi;version='[2.41.0,2.41.1)';startlevel=1034,\
-	org.eclipse.fennec.atlas.configuration.jpa.model;version='[1.0.0,1.0.1)';startlevel=1035,\
-	org.eclipse.fennec.atlas.configuration.model;version='[1.0.0,1.0.1)';startlevel=1036,\
-	org.eclipse.fennec.atlas.configuration.qvto.model;version='[1.0.0,1.0.1)';startlevel=1037,\
+	org.eclipse.fennec.atlas.configuration.jpa.model;version='[0.1.0,0.1.1)';startlevel=1035,\
+	org.eclipse.fennec.atlas.configuration.model;version='[0.1.0,0.1.1)';startlevel=1036,\
+	org.eclipse.fennec.atlas.configuration.qvto.model;version='[0.1.0,0.1.1)';startlevel=1037,\
 	org.eclipse.fennec.codec;version='[0.1.0,0.1.1)';startlevel=1038,\
 	org.eclipse.fennec.codec.api;version='[0.1.0,0.1.1)';startlevel=1039,\
 	org.eclipse.fennec.codec.bson;version='[0.1.0,0.1.1)';startlevel=1040,\
@@ -146,7 +146,7 @@ slf4j.runpath: \
 	org.eclipse.fennec.codec.openapi;version='[0.1.0,0.1.1)';startlevel=1047,\
 	org.eclipse.fennec.codec.rest;version='[0.1.0,0.1.1)';startlevel=1048,\
 	org.eclipse.fennec.codec.tabular;version='[0.1.0,0.1.1)';startlevel=1049,\
-	org.eclipse.fennec.codec.tabular.model;version='[1.0.0,1.0.1)';startlevel=1050,\
+	org.eclipse.fennec.codec.tabular.model;version='[0.1.0,0.1.1)';startlevel=1050,\
 	org.eclipse.fennec.command.model;version='[0.1.0,0.1.1)';startlevel=1051,\
 	org.eclipse.fennec.data.atlas.api;version=snapshot;startlevel=1052,\
 	org.eclipse.fennec.data.atlas.bootstrap;version=snapshot;startlevel=1053,\
@@ -165,7 +165,7 @@ slf4j.runpath: \
 	org.eclipse.fennec.dcat.atlas.client.api;version='[0.1.0,0.1.1)';startlevel=1066,\
 	org.eclipse.fennec.dcat.atlas.client.impl;version='[0.1.0,0.1.1)';startlevel=1067,\
 	org.eclipse.fennec.dcat.atlas.client.osgi;version='[0.1.0,0.1.1)';startlevel=1068,\
-	org.eclipse.fennec.dcat.atlas.dcatap.de.model;version='[1.0.0,1.0.1)';startlevel=1069,\
+	org.eclipse.fennec.dcat.atlas.dcatap.de.model;version='[0.1.0,0.1.1)';startlevel=1069,\
 	org.eclipse.fennec.emf.osgi.component.minimal;version='[1.1.0,1.1.1)';startlevel=1070,\
 	org.eclipse.fennec.emf.osgi.eobject.registry;version='[1.1.0,1.1.1)';startlevel=1071,\
 	org.eclipse.fennec.emf.osgi.metadata;version='[1.1.0,1.1.1)';startlevel=1072,\
