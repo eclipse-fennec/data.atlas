@@ -46,9 +46,9 @@ org.slf4j:slf4j-api:2.0.17
 
 # PoC: pinned to a concrete released version (the original template used ${Bundle-Version},
 # which only resolves during mustache template processing, not in a plain workspace).
-org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.0.11-SNAPSHOT
-org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.0.11-SNAPSHOT
-org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.0.11-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.1.0-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.1.0-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.1.0-SNAPSHOT
 
 org.bndtools:org.bndtools.templates.osgi:${bndversion}
 
@@ -73,19 +73,19 @@ org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.eobject.provider:0
 # instead of via the fennecM2X workspace library: its index would add a second
 # emf.osgi line (1.1.0-SNAPSHOT) to the workspace repos
 org.antlr:antlr4-runtime:4.13.2
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit.osgi:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.model:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.api:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.parser:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.engine:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvt.model:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.api:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.model:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.model:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.api:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.parser:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.engine:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit.osgi:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.parser:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.engine:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvt.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.parser:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.engine:0.1.0-SNAPSHOT
 org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.workspace.library:0.1.0-SNAPSHOT
 
 #OData
@@ -107,9 +107,9 @@ org.eclipse.fennec.ogc:org.qgis.project.model:0.1.0-SNAPSHOT
 org.locationtech.jts:jts-core:1.20.0
 
 # used ONLY by the omittable publication.dcat bundle, never by the core bundles (DA-DCAT-1)
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:1.0.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:1.0.0-SNAPSHOT
-org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:1.0.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.impl:0.1.0-SNAPSHOT
+org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.client.osgi:0.1.0-SNAPSHOT
 org.eclipse.fennec.dcat:org.eclipse.fennec.dcat.atlas.dcatap.de.model:1.0.0-SNAPSHOT
 # client.impl imports org.eclipse.fennec.model.utilities (the Response wrapper of a collection
 # listing, dcat.atlas#85 idsManagedBy) since 2026-12-02 - see the dcat.atlas client guide
